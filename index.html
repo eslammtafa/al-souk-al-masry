@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>سوق مصر · متجرك الرقمي مجاني</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+:root{
+  --terra:#b5562b; --terra2:#8a3b1c; --gold:#e0a526; --gold2:#f7d46b;
+  --papyrus:#fbf4e4; --sand:#f3e6c8; --ink:#2b1b10; --mut:#7a6150;
+  --nile:#1f6f78; --card:#fffaf0; --line:#e6d3ac; --wa:#25d366;
+}
+*{box-sizing:border-box;font-family:Tahoma,"Segoe UI",Arial,sans-serif}
+body{margin:0;background:var(--papyrus);color:var(--ink);padding-bottom:70px}
+
+header{
+  position:relative;text-align:center;color:#fff;padding:34px 16px 60px;overflow:hidden;
+  background:
+    radial-gradient(circle at 15% 20%,#ffffff22 0 2px,transparent 3px) 0 0/28px 28px,
+    linear-gradient(160deg,#c0602f 0%,#8a3b1c 55%,#5b2411 100%);
+}
+header::after{
+  content:"";position:absolute;inset-inline:-10%;bottom:-40px;height:80px;background:var(--papyrus);border-radius:50% 50% 0 0/100% 100% 0 0;
+}
+.sun{position:absolute;top:-40px;inset-inline-start:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,var(--gold2),var(--gold) 60%,transparent 70%);opacity:.55}
+.top{position:absolute;top:12px;inset-inline-end:12px;display:flex;gap:8px;z-index:3}
+.top button{background:#ffffff26;color:#fff;border:1px solid #ffffff55;border-radius:16px;padding:6px 12px;cursor:pointer;font-size:13px}
+.logo{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--gold2),var(--gold));color:var(--terra2);font-size:30px;font-weight:bold;box-shadow:0 6px 18px #0004;border:3px solid #fff8}
+header h1{position:relative;z-index:2;margin:10px 0 2px;font-size:34px;letter-spacing:.5px;text-shadow:0 2px 6px #0005}
+.slogan{position:relative;z-index:2;display:inline-block;background:var(--gold);color:var(--terra2);font-weight:bold;padding:6px 16px;border-radius:20px;font-size:15px;box-shadow:0 3px 10px #0003}
+header p{position:relative;z-index:2;margin:10px auto 0;max-width:520px;color:#fde7cf;font-size:14px}
+.stats{position:relative;z-index:2;display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.stat{background:#fff2;border:1px solid #fff4;border-radius:14px;padding:8px 14px;font-size:13px;min-width:110px}
+.stat b{color:var(--gold2);font-size:20px;display:block}
+
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-22px auto 0;position:relative;z-index:4;padding:0 12px}
+.pill{border:0;border-radius:22px;padding:9px 16px;font-weight:bold;cursor:pointer;font-size:14px;box-shadow:0 4px 12px #0002}
+.pill.music{background:var(--nile);color:#fff}
+.pill.music.on{background:var(--gold);color:var(--terra2)}
+.pill.login{background:#fff;color:var(--terra2);border:1px solid var(--line)}
+.userTag{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:8px 12px;color:var(--mut)}
+
+nav{display:flex;gap:6px;overflow-x:auto;padding:12px 10px;background:var(--sand);position:sticky;top:0;z-index:5;justify-content:center;border-bottom:1px solid var(--line);margin-top:14px}
+nav a{flex:0 0 auto;color:var(--terra2);text-decoration:none;border:1px solid var(--terra);background:#fff;padding:7px 14px;border-radius:20px;font-size:14px;font-weight:bold}
+nav a:hover{background:var(--terra);color:#fff}
+
+main{padding:18px;max-width:1200px;margin:0 auto}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;scroll-margin-top:80px;box-shadow:0 6px 18px #6b3a1a14}
+.panel.wide{grid-column:1/-1}
+.panel h2{color:var(--terra2);margin:0 0 12px;font-size:21px;display:flex;align-items:center;gap:8px}
+.panel h2::before{content:"";width:6px;height:22px;border-radius:3px;background:linear-gradient(var(--gold),var(--terra))}
+
+#listings{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;display:grid}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 22px #6b3a1a22}
+.photo{height:120px;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative}
+.photo span.badge{position:absolute;top:8px;inset-inline-start:8px;background:#fffd;color:var(--terra2);font-size:11px;font-weight:bold;padding:3px 8px;border-radius:10px}
+.body{padding:12px;display:flex;flex-direction:column;gap:5px;flex:1}
+.body small{color:var(--mut);font-size:12px;line-height:1.5}
+.price{color:var(--terra);font-weight:bold;font-size:17px}
+.tag{font-size:12px;color:var(--nile)}
+.body button{margin-top:auto}
+button.act,a.btn{background:linear-gradient(135deg,var(--terra),var(--terra2));color:#fff;border:0;padding:10px;border-radius:12px;cursor:pointer;font-weight:bold;text-align:center;text-decoration:none;font-size:14px;display:block;width:100%}
+button.act:hover,a.btn:hover{filter:brightness(1.08)}
+a.wa{background:var(--wa);color:#04210f}
+.form{display:grid;gap:10px}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:14px}
+.note{font-size:12px;color:var(--mut);line-height:1.6}
+.freeTag{display:inline-block;background:var(--nile);color:#fff;font-size:12px;font-weight:bold;padding:4px 10px;border-radius:10px}
+
+.ad{background:linear-gradient(120deg,var(--nile),#143f45);color:#fff;border-radius:16px;padding:18px;text-align:center}
+.ad b{color:var(--gold2);font-size:18px}
+.vf{background:#fff;border:2px dashed #e60000;border-radius:14px;padding:12px;text-align:center;font-size:14px}
+.vf strong{color:#e60000;font-size:17px;direction:ltr;display:inline-block}
+
+.wheelWrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.wheel{width:220px;height:220px;border-radius:50%;position:relative;border:6px solid var(--gold);box-shadow:0 8px 20px #0003;transition:transform 4s cubic-bezier(.17,.67,.2,1)}
+.pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:28px;z-index:2}
+.wheelRes{font-weight:bold;color:var(--terra2);min-height:24px;text-align:center}
+
+.fab{position:fixed;bottom:18px;inset-inline-end:18px;background:var(--wa);color:#04210f;border-radius:30px;padding:12px 18px;font-weight:bold;text-decoration:none;box-shadow:0 6px 20px #0006;z-index:9}
+.modal{position:fixed;inset:0;background:#2b1b10bb;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}
+.box{background:var(--card);border-radius:18px;padding:20px;max-width:380px;width:100%;display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+footer{text-align:center;padding:24px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);margin-top:24px;background:var(--sand)}
+footer a{color:var(--terra2)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sun"></div>
+  <div class="top"><button onclick="share()">📤 شارك المتجر</button></div>
+  <div class="logo">س</div>
+  <h1>سوق مصر</h1>
+  <span class="slogan">متجرك الرقمي مجاني 🇪🇬</span>
+  <p>اعرض أي منتج أو خدمة بالسعر اللي تحدده بالجنيه المصري، من غير عمولة ومن غير رسوم نشر.</p>
+  <div class="stats">
+    <div class="stat"><b id="vCount">0</b>عدد زوار سوق مصر</div>
+    <div class="stat"><b id="pCount">0</b>منتجات معروضة</div>
+    <div class="stat"><b id="sCount">0</b>خدمة متاحة</div>
+  </div>
+</header>
+
+<div class="bar">
+  <button class="pill music" id="musicBtn" onclick="toggleMusic()">🎵 تشغيل الموسيقى الهادية</button>
+  <button class="pill login" id="loginBtn" onclick="openLogin()">👤 دخول بجوجل</button>
+  <span class="userTag" id="userTag" style="display:none"></span>
+</div>
+
+<nav>
+  <a href="#market">المنتجات</a>
+  <a href="#add">اعرض منتجك</a>
+  <a href="#services">الخدمات</a>
+  <a href="#ship">شركات الشحن</a>
+  <a href="#ads">الإعلانات</a>
+  <a href="#videoAd">إعلان فيديو</a>
+  <a href="#delivery">الدلفري</a>
+  <a href="#contact">تواصل</a>
+</nav>
+
+<main>
+<div class="panels">
+
+  <div class="panel wide" id="market">
+    <h2>المنتجات المعروضة</h2>
+    <div id="listings"></div>
+  </div>
+
+  <div class="panel" id="add">
+    <h2>اعرض منتجك <span class="freeTag">مجاني</span></h2>
+    <div class="form">
+      <input id="sName" placeholder="اسم البائع أو المتجر">
+      <input id="pTitle" placeholder="اسم المنتج أو الخدمة">
+      <select id="pType">
+        <option value="منتج مادي">منتج مادي</option>
+        <option value="منتج رقمي">منتج رقمي</option>
+        <option value="خدمة">خدمة</option>
+      </select>
+      <input id="pPrice" type="number" min="0" step="1" placeholder="السعر بالجنيه المصري (انت تحدده)">
+      <input id="pCity" placeholder="المدينة (مثال: القاهرة)">
+      <input id="pPhone" placeholder="رقم واتساب للتواصل">
+      <label class="note" style="display:block">📷 صورة المنتج (اختياري، بتتضغط وترفع تلقائياً)</label>
+      <input id="pImg" type="file" accept="image/*">
+      <textarea id="pDesc" rows="3" placeholder="وصف المنتج"></textarea>
+      <button class="act" onclick="addListing()">نشر المنتج مجاناً</button>
+      <div class="note">النشر مجاني بالكامل، ومفيش أي عمولة على البيع.</div>
+    </div>
+  </div>
+
+  <div class="panel" id="services">
+    <h2>الخدمات</h2>
+    <div class="grid" id="svcGrid"></div>
+  </div>
+
+  <div class="panel" id="ship">
+    <h2>شركات الشحن: سجّل معانا</h2>
+    <div class="form">
+      <input id="cName" placeholder="اسم شركة الشحن">
+      <input id="cPhone" placeholder="رقم التواصل">
+      <input id="cAreas" placeholder="المحافظات اللي بتغطيها">
+      <button class="act" onclick="shipSignup()">إرسال الطلب على واتساب</button>
+    </div>
+  </div>
+
+  <div class="panel" id="ads">
+    <h2>مساحة الإعلانات</h2>
+    <div class="form">
+      <div class="ad"><b>إعلانك هنا 📣</b><br><span style="font-size:13px">اختار الباقة وخلّي منتجك يتشاف من كل الناس</span></div>
+      <select id="adPkg">
+        <option value="50">باقة يوم — 50 ج.م</option>
+        <option value="250">باقة أسبوع — 250 ج.م</option>
+        <option value="800">باقة شهر — 800 ج.م</option>
+      </select>
+      <input id="adName" placeholder="اسم المعلن">
+      <div class="vf">ادفع عن طريق <b>فودافون كاش</b><br>على الرقم: <strong>01012372110</strong><br><span class="note">بعد التحويل ابعت صورة الإيصال على واتساب عشان نفعّل الإعلان</span></div>
+      <button class="act" onclick="buyAd()">تأكيد الحجز وإرسال الإيصال</button>
+    </div>
+  </div>
+
+  <div class="panel" id="videoAd">
+    <h2>إعلان فيديو 🎬 <span class="freeTag">١٠٠٠ ج.م</span></h2>
+    <div class="form">
+      <div class="note">أي حد يقدر يعرض إعلان فيديو في السوق بمقابل ١٠٠٠ جنيه. ابعت رابط الفيديو (يوتيوب أو فيسبوك أو تيك توك) وهنفعّله بعد الدفع.</div>
+      <input id="vName" placeholder="اسم المعلن">
+      <input id="vLink" type="url" placeholder="رابط الفيديو" dir="ltr">
+      <input id="vDesc" placeholder="وصف قصير للإعلان">
+      <div class="vf">ادفع <b>1000 جنيه</b> عن طريق <b>فودافون كاش</b><br>على الرقم: <strong>01012372110</strong><br><span class="note">بعد التحويل ابعت صورة الإيصال على واتساب</span></div>
+      <button class="act" onclick="buyVideoAd()">تأكيد الحجز وإرسال الإيصال</button>
+    </div>
+  </div>
+
+  <div class="panel" id="delivery">
+    <h2>مندوبي الدلفري 🛵</h2>
+    <div class="form">
+      <p class="note">لو بتشتغل دلفري أو طيار توصيل، سجّل بياناتك وهنوصلك بالطلبات في منطقتك:</p>
+      <input id="dName" placeholder="اسمك">
+      <input id="dPhone" placeholder="رقم واتساب">
+      <select id="dVehicle">
+        <option value="موتوسيكل">موتوسيكل</option>
+        <option value="عربية">عربية</option>
+        <option value="دراجة">دراجة</option>
+        <option value="مشي">مشي</option>
+      </select>
+      <input id="dAreas" placeholder="المناطق اللي بتغطيها">
+      <button class="act" onclick="deliverySignup()">إرسال الطلب على واتساب</button>
+    </div>
+  </div>
+
+  <div class="panel wide" id="chat">
+    <h2>شات السوق 💬 <span class="freeTag">الكل بيتكلم مع الكل</span></h2>
+    <div class="note" id="chatMode" style="margin-bottom:8px"></div>
+    <div id="chatBox" style="height:320px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+    <div class="form" style="grid-template-columns:1fr 2fr auto;margin-top:10px;display:grid;gap:8px">
+      <input id="chatName" placeholder="اسمك" maxlength="25">
+      <input id="chatText" placeholder="اكتب رسالتك..." maxlength="300" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="act" style="width:auto;padding:10px 18px" onclick="sendChat()">إرسال</button>
+    </div>
+    <div class="note">ممنوع الروابط والشتيمة. الرسايل المخالفة بتتمسح.</div>
+  </div>
+
+  <div class="panel" id="contact">
+    <h2>تواصل معانا</h2>
+    <div class="form">
+      <p class="note">للاستفسارات والدعم وطلبات البيع والشراء، كلمنا على واتساب:</p>
+      <a class="btn wa" href="https://wa.me/201012372110" target="_blank" rel="noopener">واتساب · 01012372110</a>
+      <p class="note">lslammtafa@gmail.com</p>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<a class="fab" href="https://wa.me/201012372110" target="_blank" rel="noopener">💬 واتساب</a>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3 id="mTitle" style="margin:0;color:var(--terra2)"></h3>
+    <div class="row"><span>السعر</span><b id="mPrice" style="color:var(--terra)"></b></div>
+    <div class="row"><span>البائع</span><span id="mSeller"></span></div>
+    <a class="btn wa" id="mWa" href="#" target="_blank" rel="noopener">💬 كلم البائع على واتساب</a>
+    <button class="act" style="background:#8a7a6a" onclick="closeM()">إغلاق</button>
+  </div>
+</div>
+
+<div class="modal" id="loginModal">
+  <div class="box">
+    <h3 style="margin:0;color:var(--terra2)">دخول سريع بجوجل</h3>
+    <input id="gName" placeholder="اسمك">
+    <input id="gMail" type="email" placeholder="بريدك على جيميل">
+    <button class="act" onclick="doLogin()">دخول</button>
+    <button class="act" style="background:#8a7a6a" onclick="closeLogin()">إلغاء</button>
+    <div class="note">ملاحظة: الدخول الحقيقي بحساب جوجل يحتاج Client ID من Google Cloud، وده ممكن نربطه بعد كده.</div>
+  </div>
+</div>
+
+<div class="modal" id="privacyModal">
+  <div class="box" style="max-height:85vh;overflow-y:auto;line-height:1.8;font-size:14px">
+    <h3 style="margin:0;color:var(--terra2)">سياسة الخصوصية وشروط الاستخدام</h3>
+    <p class="note">آخر تحديث: ديسمبر 2026. باستخدامك للموقع أنت موافق على الشروط دي.</p>
+    <p><b>1. البيانات:</b> بنحفظ اللي بتدخله بنفسك (اسم البائع، اسم المنتج، السعر، المدينة، رقم واتساب، الوصف)، واسمك وبريدك لو دخلت بجوجل، ورسايل الشات مع اسمك.</p>
+    <p><b>2. الاستخدام:</b> البيانات بتتستخدم بس لتشغيل السوق. مش بنبيع بياناتك.</p>
+    <p><b>3. الظاهر للناس:</b> اسم البائع والمنتج والسعر والمدينة ورقم الواتساب بتظهر للكل. ماتكتبش بيانات حساسة زي رقم البطاقة أو كلمات السر.</p>
+    <p><b>4. المسؤولية:</b> المنصة مجرد مكان للعرض والتواصل، ومش طرف في الصفقات. البائع مسؤول عن وصف المنتج وجودته وتسليمه. متدفعش مقدماً لحد متعرفوش.</p>
+    <p><b>5. الإعلانات:</b> بتتدفع عن طريق فودافون كاش، وبتتفعل بعد إرسال الإيصال. مفيش استرداد بعد التفعيل إلا لو فيه خطأ من المنصة.</p>
+    <p><b>6. ممنوع:</b> المنتجات المقلدة أو غير القانونية، والمحتوى المسيء أو العنصري أو المخل بالآداب، والمعلومات المضللة. أي إساءة هتتحذف والحساب يتوقف.</p>
+    <p><b>7. حقوقك:</b> تقدر تطلب حذف منتجاتك أو بياناتك في أي وقت على واتساب 01012372110 أو lslammtafa@gmail.com.</p>
+    <p><b>8. التعديل:</b> ممكن نعدل الشروط في أي وقت، والتعديل بيسري من يوم نشره.</p>
+    <p class="note">النص ده عام ومش استشارة قانونية.</p>
+    <button class="act" style="background:#8a7a6a" onclick="closePrivacy()">إغلاق</button>
+  </div>
+</div>
+
+<footer>
+  سوق مصر © 2026 ·
+  <a href="#" onclick="openPrivacy();return false">الخصوصية والشروط</a> ·
+  <a href="https://wa.me/201012372110">01012372110</a> ·
+  <a href="mailto:lslammtafa@gmail.com">lslammtafa@gmail.com</a>
+</footer>
+
+<script>
+const WA = "201012372110";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number(n).toLocaleString("ar-EG") + " ج.م";
+
+let listings = [];
+let nextId = 6, current = null;
+
+const MY_KEY = (() => { try{ const saved = localStorage.getItem("souq_owner"); if(saved) return saved; const k = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("souq_owner", k); return k; }catch(e){ return "session-" + Math.random().toString(36).slice(2); } })();
+function removeListing(id){
+  if(!confirm("متأكد إنك عايز تحذف المنتج ده؟")) return;
+  if(db_l){ db_l.child(id).remove(); }
+  else { listings = listings.filter(x => String(x.id) !== String(id)); renderListings(); }
+}
+
+function renderListings(){
+  $("pCount").textContent = listings.length;
+  $("listings").innerHTML = listings.map((l,i)=>{
+    return `
+    <div class="card">
+      <div class="photo" style="background:#f3ece0">
+        ${l.img ? `<img src="${esc(l.img)}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : `<span style="font-size:13px;color:var(--mut)">بدون صورة</span>`}
+        <span class="badge">${esc(l.type)}</span>
+      </div>
+      <div class="body">
+        <span class="tag">${esc(l.seller)} · ${esc(l.city||"")}</span>
+        <b>${esc(l.title)}</b>
+        <small>${esc(l.desc)}</small>
+        <span class="price">${fmt(l.price)}</span>
+        <small>👀 ${l.interest || 0} شخص مهتم</small>
+        <button class="act" onclick="openBuy('${esc(l.id)}')">اتواصل مع البائع</button>
+        ${current_user && l.owner === current_user.uid ? `<button class="act" style="background:#8a7a6a" onclick="removeListing('${esc(l.id)}')">حذف منتجي</button>` : ""}
+      </div>
+    </div>`}).join("") || `<p class="note">لا توجد منتجات بعد، كن أول من ينشر!</p>`;
+}
+
+const SERVICES = ["تصميم شعار","تصميم سوشيال ميديا","كتابة محتوى","ترجمة نصوص","مونتاج فيديو","تطوير مواقع","تطبيقات موبايل","تصوير منتجات","دروس خصوصية","تصميم داخلي","توصيل محلي","تنظيف منازل","صيانة أجهزة","تنظيم فعاليات","إدارة صفحات","تصميم قوالب","طباعة","صيانة سيارات","نقل أثاث","تصوير عقارات"];
+function renderServices(){
+  $("sCount").textContent = SERVICES.length;
+  $("svcGrid").innerHTML = SERVICES.map((s,i)=>{
+    return `<div class="card"><div class="body">
+      <span class="tag">خدمة ${i+1}</span>
+      <b>${esc(s)}</b>
+      <small>السعر حسب الاتفاق مع مزود الخدمة</small>
+      <span class="price">حسب الاتفاق</span>
+      <button class="act" onclick="openBuy(null,'${esc(s)}',0)">اطلب الخدمة</button>
+    </div></div>`}).join("");
+}
+
+/* ===== Free image hosting: Cloudinary (unsigned upload preset, no card needed) ===== */
+const CLOUD = {
+  name: "",    // Cloud name من لوحة Cloudinary
+  preset: ""   // اسم الـ Upload preset (Unsigned)
+};
+async function uploadImg(file){
+  if(!CLOUD.name || !CLOUD.preset) throw new Error("cloudinary not configured");
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("upload_preset", CLOUD.preset);
+  const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD.name}/image/upload`, {method:"POST", body:fd});
+  const j = await r.json();
+  if(!j.secure_url) throw new Error("upload failed");
+  return j.secure_url;
+}
+
+async function addListing(){
+  if(!current_user){ alert("سجّل دخولك بجوجل الأول عشان تنشر منتج"); return; }
+  const seller = $("sName").value.trim(), title = $("pTitle").value.trim(), price = parseFloat($("pPrice").value);
+  const phone = $("pPhone").value.trim().replace(/\s|-/g, "");
+  if(!seller || !title || !(price > 0)){ alert("اكتب اسم البائع واسم المنتج وسعر صحيح بالجنيه"); return; }
+  if(!/^(01\d{9}|201\d{9})$/.test(phone)){ alert("اكتب رقم واتساب صحيح، الرقم ده إجباري عشان المشتري يتواصل معاك"); return; }
+  const item = ({
+    id: nextId++, seller, title, type: $("pType").value, price, interest: 0,
+    city: $("pCity").value.trim(), phone: phone.startsWith("0") ? "2" + phone : phone,
+    desc: $("pDesc").value.trim() || "—", owner: current_user.uid
+  });
+  if(BAD.test(title + " " + item.desc + " " + seller)){ alert("الاسم أو الوصف فيه روابط أو كلام ممنوع"); return; }
+  const file = $("pImg").files[0];
+  if(file){
+    try{ item.img = await uploadImg(file); }
+    catch(e){ alert("ما قدرناش نرفع الصورة، المنتج هيتنشر من غيرها"); }
+  }
+  if(db_l){ db_l.push(item); }
+  else { listings.unshift(item); renderListings(); }
+  $("pImg").value = "";
+  ["sName","pTitle","pPrice","pCity","pPhone","pDesc"].forEach(id => $(id).value = "");
+  location.hash = "#market";
+}
+
+function openBuy(id, svcName, svcPrice){
+  if(id){
+    const l = listings.find(x => String(x.id) === String(id));
+    if(db_l){ db_l.child(l.id).child("interest").transaction(n => (n || 0) + 1); }
+    else { l.interest = (l.interest || 0) + 1; renderListings(); }
+    current = {title:l.title, seller:l.seller, price:l.price, phone:l.phone};
+  } else {
+    current = {title:svcName, seller:"مزود الخدمة", price:svcPrice, phone:WA};
+  }
+  $("mTitle").textContent = current.title;
+  $("mPrice").textContent = current.price > 0 ? fmt(current.price) : "حسب الاتفاق";
+  $("mSeller").textContent = current.seller;
+  $("mWa").href = `https://wa.me/${current.phone}?text=${encodeURIComponent("مرحباً، مهتم بـ: " + current.title)}`;
+  $("modal").classList.add("on");
+}
+function closeM(){ $("modal").classList.remove("on"); }
+
+function buyAd(){
+  const name = $("adName").value.trim(), amt = $("adPkg").selectedOptions[0].textContent;
+  if(!name){ alert("اكتب اسم المعلن"); return; }
+  const msg = `حجز إعلان في سوق مصر\nالمعلن: ${name}\nالباقة: ${amt}\nهبعت إيصال فودافون كاش دلوقتي`;
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+function buyVideoAd(){
+  const name = $("vName").value.trim(), link = $("vLink").value.trim(), desc = $("vDesc").value.trim();
+  if(!name || !link){ alert("اكتب اسم المعلن ورابط الفيديو"); return; }
+  if(BAD.test(name + " " + link + " " + desc)){ alert("البيانات فيها روابط أو كلام ممنوع"); return; }
+  const msg = `حجز إعلان فيديو في سوق مصر\nالمعلن: ${name}\nالرابط: ${link}\nالوصف: ${desc || "—"}\nالمبلغ: 1000 ج.م\nهبعت إيصال فودافون كاش دلوقتي`;
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+function deliverySignup(){
+  const n = $("dName").value.trim(), p = $("dPhone").value.trim(), v = $("dVehicle").value, a = $("dAreas").value.trim();
+  if(!n || !p){ alert("اكتب اسمك ورقم واتساب"); return; }
+  if(BAD.test(n + " " + a)){ alert("البيانات فيها روابط أو كلام ممنوع"); return; }
+  const msg = `تسجيل مندوب دلفري\nالاسم: ${n}\nالتواصل: ${p}\nوسيلة النقل: ${v}\nالمناطق: ${a || "—"}`;
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+function shipSignup(){
+  const n = $("cName").value.trim(), p = $("cPhone").value.trim(), a = $("cAreas").value.trim();
+  if(!n || !p){ alert("اكتب اسم الشركة ورقم التواصل"); return; }
+  const msg = `طلب تسجيل شركة شحن\nالشركة: ${n}\nالتواصل: ${p}\nالمحافظات: ${a}`;
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+let current_user = null;
+function openLogin(){
+  if(!window.firebase){ alert("تسجيل الدخول مش متاح دلوقتي، جرب تاني بعد شوية"); return; }
+  firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())
+    .catch(e => alert("ما قدرناش نسجل دخولك: " + e.message));
+}
+function logout(){ if(window.firebase && confirm("تسجيل الخروج؟")) firebase.auth().signOut(); }
+function applyUser(u){
+  if(u){
+    current_user = {name: u.displayName || u.email, mail: u.email, uid: u.uid};
+    $("userTag").style.display = "inline-block";
+    $("userTag").style.cursor = "pointer";
+    $("userTag").textContent = "أهلاً " + current_user.name + " (اضغط للخروج)";
+    $("userTag").onclick = logout;
+    $("loginBtn").style.display = "none";
+    $("sName").value = current_user.name;
+    $("chatName").value = current_user.name;
+  } else {
+    current_user = null;
+    $("userTag").style.display = "none";
+    $("loginBtn").style.display = "";
+  }
+  renderListings();
+}
+
+function openPrivacy(){ $("privacyModal").classList.add("on"); }
+function closePrivacy(){ $("privacyModal").classList.remove("on"); }
+$("privacyModal").addEventListener("click", e => { if(e.target.id === "privacyModal") closePrivacy(); });
+
+let ac = null, musicNodes = null;
+function startMusic(){
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  if(ac.state === "suspended") ac.resume();
+  const master = ac.createGain();
+  master.gain.value = 0;
+  master.connect(ac.destination);
+  master.gain.linearRampToValueAtTime(0.08, ac.currentTime + 3);
+  const chords = [[220,277.18,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,293.66]];
+  const oscs = [];
+  chords[0].forEach((f,i)=>{
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = f; g.gain.value = 0.3;
+    o.connect(g).connect(master); o.start(); oscs.push(o);
+  });
+  let step = 0;
+  const timer = setInterval(()=>{
+    step = (step + 1) % chords.length;
+    const t = ac.currentTime;
+    oscs.forEach((o,i)=>o.frequency.linearRampToValueAtTime(chords[step][i], t + 2.5));
+  }, 4000);
+  musicNodes = {master, oscs, timer};
+}
+function stopMusic(){
+  if(!musicNodes) return;
+  clearInterval(musicNodes.timer);
+  musicNodes.master.gain.linearRampToValueAtTime(0, ac.currentTime + 1);
+  const n = musicNodes; musicNodes = null;
+  setTimeout(()=>n.oscs.forEach(o=>{try{o.stop()}catch(e){}}), 1200);
+}
+function toggleMusic(){
+  const b = $("musicBtn");
+  if(musicNodes){ stopMusic(); b.classList.remove("on"); b.textContent = "🎵 تشغيل الموسيقى الهادية"; }
+  else { startMusic(); b.classList.add("on"); b.textContent = "🔊 إيقاف الموسيقى"; }
+}
+document.addEventListener("click", function once(){
+  document.removeEventListener("click", once);
+  $("musicBtn").title = "اضغط الزر لو عايز توقف الموسيقى";
+}, {once:true});
+
+function share(){
+  const url = location.href;
+  if(navigator.share){ navigator.share({title:"سوق مصر", text:"متجرك الرقمي مجاني", url}); }
+  else { navigator.clipboard && navigator.clipboard.writeText(url); alert("اتنسخ رابط المتجر، ابعته لأصحابك!"); }
+}
+
+(function(){
+  let v = 0;
+  try{ v = parseInt(localStorage.getItem("souq_visits") || "0", 10) + 1; localStorage.setItem("souq_visits", v); }catch(e){ v = 1; }
+  $("vCount").textContent = v;
+})();
+
+$("modal").addEventListener("click", e => { if(e.target.id === "modal") closeM(); });
+$("loginModal").addEventListener("click", e => { if(e.target.id === "loginModal") closeLogin(); });
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDsHZfklmNUJjeg2reXHopyZbsMkijVKy4",
+  authDomain: "souq-masr-5d486.firebaseapp.com",
+  databaseURL: "https://souq-masr-5d486-default-rtdb.firebaseio.com",
+  projectId: "souq-masr-5d486",
+  storageBucket: "souq-masr-5d486.firebasestorage.app",
+  messagingSenderId: "540762141610",
+  appId: "1:540762141610:web:5072c74bbd13456af071d3"
+};
+const BAD = /(https?:\/\/|www\.|\.com|\.net|\.org|wa\.me|t\.me)|(كس|متناك|شرموط|يا ابن ال)|(\d[\s-]*){8,}|[٠-٩]([\s-]*[٠-٩]){7,}/i;
+let db = null, localMsgs = []; try{ localMsgs = JSON.parse(localStorage.getItem("souq_chat") || "[]"); }catch(e){}
+
+function chatMsg(m){
+  const isMe = m.name === ($("chatName").value.trim());
+  return `<div style="align-self:${isMe?"flex-end":"flex-start"};max-width:80%;background:${isMe?"#e8f6ef":"#fbf4e4"};border:1px solid var(--line);border-radius:12px;padding:8px 10px">
+    <small style="color:var(--terra2);font-weight:bold">${esc(m.name)}</small><br>
+    <span>${esc(m.text)}</span></div>`;
+}
+function paintChat(list){
+  $("chatBox").innerHTML = list.map(chatMsg).join("") || `<p class="note">ابدأ أول رسالة 👋</p>`;
+  $("chatBox").scrollTop = $("chatBox").scrollHeight;
+}
+let db_l = null;
+function initChat(){
+  const ready = FIREBASE_CONFIG.databaseURL && window.firebase;
+  if(ready){
+    firebase.initializeApp(FIREBASE_CONFIG);
+    firebase.auth().onAuthStateChanged(applyUser);
+    const root = firebase.database();
+    db = root.ref("chat").limitToLast(100);
+    db.on("value", snap => paintChat(Object.values(snap.val() || {})));
+    db_l = root.ref("listings");
+    db_l.on("value", snap => {
+      const v = snap.val() || {};
+      listings = Object.keys(v).map(k => ({...v[k], id: k})).reverse();
+      renderListings();
+    });
+    const visitsRef = root.ref("visits");
+    if(!localStorage.getItem("souq_counted")){
+      visitsRef.transaction(n => (n || 0) + 1);
+      try{ localStorage.setItem("souq_counted","1"); }catch(e){}
+    }
+    visitsRef.on("value", snap => { $("vCount").textContent = (snap.val() || 0).toLocaleString("ar-EG"); });
+    $("chatMode").textContent = "متصل: الرسايل بتوصل للكل لحظياً.";
+  } else {
+    paintChat(localMsgs);
+    $("chatMode").textContent = "وضع تجريبي: الرسايل بتتحفظ على جهازك بس. لتفعيل الشات الجماعي اضبط إعدادات Firebase.";
+  }
+}
+function sendChat(){
+  const name = $("chatName").value.trim(), text = $("chatText").value.trim();
+  if(db && !current_user){ alert("سجّل دخولك بجوجل عشان تكتب في الشات"); return; }
+  if(!name || !text){ alert("اكتب اسمك ورسالتك"); return; }
+  if(BAD.test(text)){ alert("الرسالة فيها روابط أو كلام ممنوع"); return; }
+  const m = {name, text, t: Date.now()};
+  if(db){
+    firebase.database().ref("chat").push(m);
+  } else {
+    localMsgs = [...localMsgs.slice(-99), m];
+    try{ localStorage.setItem("souq_chat", JSON.stringify(localMsgs)); }catch(e){}
+    paintChat(localMsgs);
+  }
+  $("chatText").value = "";
+}
+
+renderListings();
+renderServices();
+initChat();
+</script>
+</body>
+</html>
