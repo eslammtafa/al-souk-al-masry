@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fbf4e4",
-  "theme_color": "#b5562b",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
@@ -35,5 +35,6 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
-  ]
+  ],
+  "id": "./"
 }

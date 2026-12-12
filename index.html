@@ -8,12 +8,16 @@
 <meta property="og:title" content="سوق مصر · متجرك الرقمي مجاني">
 <meta property="og:description" content="اعرض منتجك أو خدمتك مجاناً بالجنيه المصري.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#b5562b">
+<meta property="og:url" content="https://YOUR-DOMAIN/">
+<meta property="og:image" content="https://YOUR-DOMAIN/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="سوق مصر">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -180,6 +184,7 @@ footer{background:#f1f5f9}
   <a href="#videoAd">إعلان فيديو</a>
   <a href="#delivery">الدلفري</a>
   <a href="#wanted">المطلوب</a>
+  <a href="#ai">الذكاء الاصطناعي</a>
   <a href="#fav">المفضلة</a>
   <a href="#account">حسابي</a>
   <a href="#chat">الشات</a>
@@ -262,10 +267,10 @@ footer{background:#f1f5f9}
       </select>
       <input id="adName" placeholder="اسم المعلن أو المنتج">
       <input id="adLink" placeholder="رابط (اختياري)" dir="ltr">
-      <label class="note" style="display:block">📎 صورة إيصال التحويل (مطلوبة)</label><input id="adReceipt" type="file" accept="image/*">
-      <div class="vf">ادفع عن طريق <b>فودافون كاش</b><br>على الرقم: <strong>01012372110</strong><br><span class="note">بعد التحويل ارفع صورة الإيصال في الخانة اللي فوق عشان نفعّل الإعلان</span></div>
+      <label class="note" style="display:block">📎 صورة إيصال التحويل (اختيارية، ممكن تبعتها على واتساب)</label><input id="adReceipt" type="file" accept="image/*">
+      <div class="vf">ادفع عن طريق <b>فودافون كاش</b><br>على الرقم: <strong>01012372110</strong><br><span class="note">بعد التحويل اضغط تأكيد الحجز، وهيفتح واتساب للإدارة ابعت فيه صورة الإيصال عشان نفعّل الإعلان</span></div>
       <a class="btn wa" href="https://wa.me/201012372110?text=%D8%B7%D9%84%D8%A8%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%20%D9%81%D9%8A%20%D8%B3%D9%88%D9%82%20%D9%85%D8%B5%D8%B1" target="_blank" rel="noopener">💬 ابعت الإيصال للإدارة على واتساب</a>
-      <button class="act" onclick="buyAd()">تأكيد الحجز وإرسال الإيصال</button>
+      <button class="act" onclick="buyAd()">تأكيد الحجز وإرسال الطلب على واتساب</button>
     </div>
   </div>
 
@@ -277,10 +282,10 @@ footer{background:#f1f5f9}
       <input id="vName" placeholder="اسم المعلن">
       <input id="vLink" type="url" placeholder="رابط الفيديو" dir="ltr">
       <input id="vDesc" placeholder="وصف قصير للإعلان">
-      <label class="note" style="display:block">📎 صورة إيصال التحويل (مطلوبة)</label><input id="vReceipt" type="file" accept="image/*">
-      <div class="vf">ادفع <b>1000 جنيه</b> عن طريق <b>فودافون كاش</b><br>على الرقم: <strong>01012372110</strong><br><span class="note">بعد التحويل ارفع صورة الإيصال في الخانة اللي فوق</span></div>
+      <label class="note" style="display:block">📎 صورة إيصال التحويل (اختيارية، ممكن تبعتها على واتساب)</label><input id="vReceipt" type="file" accept="image/*">
+      <div class="vf">ادفع <b>1000 جنيه</b> عن طريق <b>فودافون كاش</b><br>على الرقم: <strong>01012372110</strong><br><span class="note">بعد التحويل اضغط تأكيد الحجز، وهيفتح واتساب للإدارة ابعت فيه صورة الإيصال</span></div>
       <a class="btn wa" href="https://wa.me/201012372110?text=%D8%B7%D9%84%D8%A8%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%20%D9%81%D9%8A%20%D8%B3%D9%88%D9%82%20%D9%85%D8%B5%D8%B1" target="_blank" rel="noopener">💬 ابعت الإيصال للإدارة على واتساب</a>
-      <button class="act" onclick="buyVideoAd()">تأكيد الحجز وإرسال الإيصال</button>
+      <button class="act" onclick="buyVideoAd()">تأكيد الحجز وإرسال الطلب على واتساب</button>
     </div>
   </div>
 
@@ -312,6 +317,26 @@ footer{background:#f1f5f9}
       <button class="act" onclick="postWanted()">انشر الطلب مجاناً</button>
     </div>
     <div id="wantedList" class="grid"></div>
+  </div>
+
+  <div class="panel wide" id="ai">
+    <h2>خدمات الذكاء الاصطناعي 🤖 <span class="freeTag">مجاني</span></h2>
+    <p class="note">اختار الخدمة واكتب طلبك، والنتيجة هتظهر هنا. لازم تسجل دخولك، والحد ٣ طلبات في اليوم.</p>
+    <div class="form" style="margin-bottom:14px">
+      <select id="aiService">
+        <option value="content">كتابة محتوى</option>
+        <option value="translate">ترجمة</option>
+        <option value="summarize">تلخيص</option>
+        <option value="marketing">أفكار تسويقية</option>
+        <option value="replies">ردود جاهزة للعملاء</option>
+      </select>
+      <textarea id="aiPrompt" rows="4" maxlength="1500" placeholder="اكتب طلبك بالتفصيل..."></textarea>
+      <button class="act" id="aiSubmit" onclick="runAi()">نفّذ الطلب</button>
+      <div class="adCard" id="aiOut" style="display:none;white-space:pre-wrap"></div>
+      <div class="note" id="aiLeft"></div>
+    </div>
+    <h3 style="margin:0 0 8px;color:var(--terra2)">طلباتي السابقة</h3>
+    <div id="aiHistory" class="form"></div>
   </div>
 
   <div class="panel" id="fav">
@@ -397,6 +422,7 @@ footer{background:#f1f5f9}
     <p><b>6. ممنوع:</b> المنتجات المقلدة أو غير القانونية، والمحتوى المسيء أو العنصري أو المخل بالآداب، والمعلومات المضللة. أي إساءة هتتحذف والحساب يتوقف.</p>
     <p><b>7. حقوقك:</b> تقدر تحذف منتجاتك أو حسابك بالكامل من داخل الموقع في أي وقت.</p>
     <p><b>8. التعديل:</b> ممكن نعدل الشروط في أي وقت، والتعديل بيسري من يوم نشره.</p>
+    <p><b>9. الذكاء الاصطناعي:</b> الطلبات اللي بتبعتها لخدمات الذكاء الاصطناعي بتتعالج عن طريق Google Gemini، وبتتحفظ في حسابك عشان تشوفها. ماتبعتش بيانات حساسة أو خاصة بيك أو بغيرك في الطلبات دي.</p>
     <p class="note">النص ده عام ومش استشارة قانونية.</p>
     <button class="act danger" id="delAcc" onclick="deleteAccount()" style="display:none">🗑️ احذف حسابي وبياناتي</button>
     <button class="act grey" onclick="closePrivacy()">إغلاق</button>
@@ -410,6 +436,8 @@ footer{background:#f1f5f9}
 <script>
 /* ================= إعدادات ================= */
 const ADMIN_EMAIL = "lslammtafa@gmail.com";
+const WA = "201012372110";
+const AI_URL = "https://souq-ai.YOUR-SUBDOMAIN.workers.dev/ask";  // غيّره لرابط الـ Worker بتاعك
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDsHZfklmNUJjeg2reXHopyZbsMkijVKy4",
   authDomain: "souq-masr-5d486.firebaseapp.com",
@@ -424,6 +452,7 @@ const SERVICES = ["تصميم شعار","تصميم سوشيال ميديا","ك
 
 /* ================= أدوات ================= */
 const $ = id => document.getElementById(id);
+const safeUrl = u => { try{ const x = new URL(String(u).trim()); return x.protocol === "https:" ? x.href : ""; }catch(e){ return ""; } };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => Number(n).toLocaleString("ar-EG") + " ج.م";
 const num = n => Number(n || 0).toLocaleString("ar-EG");
@@ -440,13 +469,18 @@ function normPhone(p){
 }
 const showPhone = p => p && p.startsWith("20") ? "0" + p.slice(2) : (p || "");
 const waLink = (phone, text) => `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+function prepWa(){ return window.open("about:blank", "_blank"); }
+function goWa(w, text){
+  const url = waLink(WA, text);
+  if(w && !w.closed) w.location.href = url; else location.href = url;
+}
 function sendWa(text){ window.open(waLink(WA, text), "_blank"); }
 
 /* ================= الحالة ================= */
 let fb = null, auth = null, me = null, isAdmin = false;
-let listings = [], chatMsgs = [], ads = {}, videos = {}, adRequests = {}, videoRequests = {}, signups = {}, requests = {}, svcCount = {};
+let rawListings = {}, engage = {}, listings = [], chatMsgs = [], ads = {}, videos = {}, adRequests = {}, videoRequests = {}, signups = {}, requests = {}, svcCount = {};
 let currentItem = null, currentSvc = null, editing = null, pendingImg = null, adIdx = 0;
-let adminBound = false;
+let adminBound = false, contactMsgs = {};
 
 /* ================= Firebase ================= */
 function initFirebase(){
@@ -458,14 +492,12 @@ function initFirebase(){
   auth.onAuthStateChanged(u => {
     me = u ? { uid: u.uid, name: u.displayName || u.email || "مستخدم", mail: u.email || "" } : null;
     isAdmin = !!(u && u.email === ADMIN_EMAIL);
+    loadMods();
     applyUser();
   });
 
-  fb.ref("listings").on("value", s => {
-    const v = s.val() || {};
-    listings = Object.entries(v).map(([id, x]) => ({ ...x, id, interest: Object.keys(x.interested || {}).length })).sort((a, b) => (b.created || 0) - (a.created || 0));
-    renderMarket(); renderStats(); renderServices(); openFromHash();
-  });
+  fb.ref("listings").on("value", s => { rawListings = s.val() || {}; rebuildListings(); });
+  fb.ref("engage").on("value", s => { engage = s.val() || {}; rebuildListings(); });
   fb.ref("chat").limitToLast(100).on("value", s => {
     const v = s.val() || {};
     chatMsgs = Object.entries(v).map(([id, x]) => ({ ...x, id })).sort((a, b) => (a.t || 0) - (b.t || 0));
@@ -475,10 +507,11 @@ function initFirebase(){
   fb.ref("videos").on("value", s => { videos = s.val() || {}; renderVideos(); });
   fb.ref("svcCount").on("value", s => { svcCount = s.val() || {}; renderServices(); });
   fb.ref("visits").on("value", s => { $("vCount").textContent = num(s.val() || 0); });
-  fb.ref("mods").on("value", s => { mods = s.val() || {}; applyUser(); });
   fb.ref("wanted").on("value", s => { wanted = s.val() || {}; renderWanted(); });
 
-  if(!localStorage.getItem("souq_counted")){
+  let counted = false;
+  try{ counted = !!localStorage.getItem("souq_counted"); }catch(e){}
+  if(!counted){
     fb.ref("visits").transaction(n => (n || 0) + 1);
     try{ localStorage.setItem("souq_counted", "1"); }catch(e){}
   }
@@ -492,9 +525,31 @@ function bindAdmin(){
   fb.ref("adRequests").on("value", s => { adRequests = s.val() || {}; if($("adminModal").classList.contains("on")) renderAdmin(); });
   fb.ref("videoRequests").on("value", s => { videoRequests = s.val() || {}; if($("adminModal").classList.contains("on")) renderAdmin(); });
   if(isAdmin) fb.ref("signups").on("value", s => { signups = s.val() || {}; if($("adminModal").classList.contains("on")) renderAdmin(); });
+  if(isAdmin) fb.ref("contact").on("value", s => { contactMsgs = s.val() || {}; if($("adminModal").classList.contains("on")) renderAdmin(); });
   if(isAdmin) fb.ref("requests").on("value", s => { requests = s.val() || {}; if($("adminModal").classList.contains("on")) renderAdmin(); });
 }
 
+// يسجل الطلب تحت المستخدم عشان حذف الحساب يلاقيه (المستخدم بيقرأ فهرسه بس)
+async function pushOwned(path, data){
+  const r = fb.ref(path).push(data);
+  await r;
+  await fb.ref("userSubmissions/" + data.uid + "/" + path + "/" + r.key).set(true);
+  return r;
+}
+let modsBound = false;
+function loadMods(){
+  if(!me){ mods = {}; return; }
+  if(isAdmin){
+    if(modsBound) return;
+    modsBound = true;
+    fb.ref("mods").on("value", s => { mods = s.val() || {}; applyUser(); }, () => {});
+    return;
+  }
+  fb.ref("mods/" + me.uid).once("value", s => {
+    mods = s.val() === true ? { [me.uid]: true } : {};
+    applyUser();
+  }, () => { mods = {}; });
+}
 function requireLogin(){
   if(!me){ toast("سجّل دخولك بجوجل الأول"); doLogin(); return false; }
   return true;
@@ -502,10 +557,14 @@ function requireLogin(){
 
 /* ================= الدخول ================= */
 function doLogin(){
-  if(me){ if(confirm("تسجيل الخروج؟")) auth.signOut(); return; }
+  if(me){ if(confirm("تسجيل الخروج؟")) auth.signOut().then(() => location.reload()); return; }
   if(!auth){ toast("تسجيل الدخول مش متاح دلوقتي، جرب بعد شوية"); return; }
   auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
-    .catch(e => toast("ما قدرناش نسجل دخولك: " + e.message));
+    .catch(e => {
+      if(e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")
+        auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+      else if(e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") toast("ما قدرناش نسجل دخولك: " + e.message);
+    });
 }
 function applyUser(){
   if(me){
@@ -522,7 +581,7 @@ function applyUser(){
   isMod = !!(me && mods[me.uid]);
   $("adminBtn").style.display = (isAdmin || isMod) ? "" : "none";
   if(isAdmin || isMod) bindAdmin();
-  renderAccount(); renderWanted();
+  renderAccount(); renderWanted(); watchAiHistory();
   renderMarket(); paintChat();
 }
 $("userTag").addEventListener("click", doLogin);
@@ -551,6 +610,14 @@ function filtered(){
   else if(s === "popular") arr.sort((a, b) => (b.interest || 0) - (a.interest || 0));
   return arr;
 }
+function rebuildListings(){
+  listings = Object.entries(rawListings).map(([id, x]) => {
+    const e = engage[id] || {};
+    const interested = e.interested || {}, ratings = e.ratings || {};
+    return { ...x, id, interested, ratings, interest: Object.keys(interested).length };
+  }).sort((a, b) => (b.created || 0) - (a.created || 0));
+  renderMarket(); renderStats(); renderServices(); openFromHash();
+}
 function ratingHTML(l, mine){
   const vals = Object.values(l.ratings || {}).filter(v => typeof v === "number");
   const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : "—";
@@ -562,7 +629,7 @@ function ratingHTML(l, mine){
 function cardHTML(l){
   const mine = me && l.owner === me.uid;
   const phone = showPhone(l.phone);
-  const wa = waLink(l.phone, "مرحباً، مهتم بـ: " + l.title + " (من سوق مصر)");
+  const wa = esc(waLink(l.phone, "مرحباً، مهتم بـ: " + l.title + " (من سوق مصر)"));
   return `
   <div class="card${l.sold ? " sold" : ""}">
     <div class="photo" style="background:#f3ece0">
@@ -623,6 +690,7 @@ document.addEventListener("click", e => {
   if(act === "rejectVid") { reject("video", id); return; }
   if(act === "delSignup") { fb.ref("signups/" + id).remove(); return; }
   if(act === "delRequest") { fb.ref("requests/" + id).remove(); return; }
+  if(act === "delContact") { fb.ref("contact/" + id).remove(); return; }
   if(act === "clearReports") { fb.ref("chat/" + id + "/reports").remove(); return; }
   if(act === "adminDelChat") { fb.ref("chat/" + id).remove(); return; }
   if(act === "delMod") { fb.ref("mods/" + id).remove(); return; }
@@ -630,14 +698,14 @@ document.addEventListener("click", e => {
 
 function rateItem(id, v){
   if(!me){ toast("سجّل دخولك عشان تقيّم"); return; }
-  fb.ref(`listings/${id}/ratings/${me.uid}`).set(v)
+  fb.ref(`engage/${id}/ratings/${me.uid}`).set(v)
     .then(() => toast("اتسجل تقييمك ⭐"))
     .catch(() => toast("ما قدرناش نسجل التقييم"));
 }
 function bumpInterest(id){
   if(!fb) return;
   if(!me) return;
-  fb.ref("listings/" + id + "/interested/" + me.uid).set(true);
+  fb.ref("engage/" + id + "/interested/" + me.uid).set(true);
 }
 function shareItem(id){
   const url = location.origin + location.pathname + "#p=" + id;
@@ -749,7 +817,7 @@ async function toggleSold(id){
 }
 async function removeListing(id){
   if(!confirm("متأكد إنك عايز تحذف المنتج ده؟")) return;
-  await fb.ref("listings/" + id).remove();
+  await fb.ref().update({ ["listings/" + id]: null, ["engage/" + id]: null });
   toast("اتحذف المنتج");
 }
 
@@ -837,10 +905,11 @@ function openSvc(i){
 function closeSvc(){ $("svcModal").classList.remove("on"); }
 $("svcModal").addEventListener("click", e => { if(e.target.id === "svcModal") closeSvc(); });
 async function submitService(){
+  if(!requireLogin()) return;
   const name = $("svName").value.trim(), phone = normPhone($("svPhone").value), note = $("svNote").value.trim();
   if(!name || !phone){ toast("اكتب اسمك ورقم واتساب صحيح"); return; }
   const service = SERVICES[currentSvc];
-  await fb.ref("requests").push({ service, name, phone, note, t: Date.now() });
+  await pushOwned("requests", { service, name, phone, note, uid: me.uid, t: Date.now() });
   await fb.ref("svcCount/" + currentSvc).transaction(n => (n || 0) + 1);
   closeSvc();
   $("svName").value = ""; $("svPhone").value = ""; $("svNote").value = "";
@@ -855,7 +924,7 @@ function activeVideos(){
   return Object.entries(videos).map(([id, a]) => ({ ...a, id })).filter(a => a.until > Date.now());
 }
 function adCardHTML(a){
-  return `<div class="adCard"><b>${esc(a.name)}</b>${a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener" dir="ltr">${esc(a.link)}</a>` : ""}</div>`;
+  return `<div class="adCard"><b>${esc(a.name)}</b>${a.link ? `<a href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener" dir="ltr">${esc(a.link)}</a>` : ""}</div>`;
 }
 function renderAds(){
   const list = activeAds();
@@ -866,7 +935,7 @@ function renderAdSlot(){
   const list = activeAds();
   if(!list.length){ $("adSlot").innerHTML = ""; return; }
   const a = list[adIdx % list.length];
-  $("adSlot").innerHTML = `<div class="ad"><b>📣 ${esc(a.name)}</b>${a.link ? `<br><a href="${esc(a.link)}" target="_blank" rel="noopener" style="color:#fff" dir="ltr">${esc(a.link)}</a>` : ""}</div>`;
+  $("adSlot").innerHTML = `<div class="ad"><b>📣 ${esc(a.name)}</b>${a.link ? `<br><a href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener" style="color:#fff" dir="ltr">${esc(a.link)}</a>` : ""}</div>`;
 }
 setInterval(() => { adIdx++; renderAdSlot(); }, 5000);
 
@@ -874,7 +943,7 @@ function renderVideos(){
   const list = activeVideos();
   $("videosList").innerHTML = list.map(v => `
     <div class="adCard"><b>🎬 ${esc(v.name)}</b><small>${esc(v.desc || "")}</small>
-    <a class="btn" href="${esc(v.link)}" target="_blank" rel="noopener">شوف الفيديو</a></div>`).join("");
+    <a class="btn" href="${esc(safeUrl(v.link))}" target="_blank" rel="noopener">شوف الفيديو</a></div>`).join("");
 }
 
 async function getReceipt(inputId){
@@ -887,42 +956,69 @@ async function buyAd(){
   if(!requireLogin()) return;
   const name = $("adName").value.trim(), link = $("adLink").value.trim();
   if(!name){ toast("اكتب اسم المعلن"); return; }
-  const receipt = await getReceipt("adReceipt"); if(!receipt) return;
-  if(BAD.test(name + " " + link)){ toast("البيانات فيها روابط أو كلام ممنوع"); return; }
-  const [days, price] = $("adPkg").value.split("|").map(Number);
-  await fb.ref("adRequests").push({ name, link, days, price, receipt, uid: me.uid, mail: me.mail, t: Date.now() });
+  if(BAD.test(name)){ toast("اسم المعلن فيه كلام ممنوع"); return; }
+  if(link && !safeUrl(link)){ toast("الرابط لازم يبدأ بـ https://"); return; }
+  const sel = $("adPkg"), pkg = sel.options[sel.selectedIndex].text;
+  const [days, price] = sel.value.split("|").map(Number);
+  const hasReceipt = !!$("adReceipt").files[0];
+  const receipt = hasReceipt ? await getReceipt("adReceipt") : null;
+  if(hasReceipt && !receipt) return;
+  const w = prepWa();
+  try{
+    await pushOwned("adRequests", { name, link: safeUrl(link), days, price, receipt, uid: me.uid, mail: me.mail, t: Date.now() });
+  }catch(err){
+    if(w) w.close();
+    toast("ما قدرناش نسجل الطلب: " + err.message); return;
+  }
+  const text = `طلب إعلان في سوق مصر\nالمعلن: ${name}\nالباقة: ${pkg}\nالرابط: ${safeUrl(link) || "—"}\n` +
+    (hasReceipt ? "اتبعت صورة الإيصال مع الطلب على الموقع ✅" : "هبعت صورة إيصال التحويل في الشات دا 📎");
   $("adName").value = ""; $("adLink").value = ""; $("adReceipt").value = "";
-  toast("اتسجل طلب الإعلان، هيتفعّل بعد وصول الإيصال ✅");
+  toast("اتسجل الطلب، هيفتح واتساب للإدارة ✅");
+  goWa(w, text);
 }
 async function buyVideoAd(){
   if(!requireLogin()) return;
   const name = $("vName").value.trim(), link = $("vLink").value.trim(), desc = $("vDesc").value.trim();
   if(!name || !link){ toast("اكتب اسم المعلن ورابط الفيديو"); return; }
-  const receipt = await getReceipt("vReceipt"); if(!receipt) return;
-  if(BAD.test(name + " " + link + " " + desc)){ toast("البيانات فيها روابط أو كلام ممنوع"); return; }
-  await fb.ref("videoRequests").push({ name, link, desc, days: 30, price: 1000, receipt, uid: me.uid, mail: me.mail, t: Date.now() });
+  if(BAD.test(name + " " + desc)){ toast("البيانات فيها كلام ممنوع"); return; }
+  if(!safeUrl(link)){ toast("رابط الفيديو لازم يكون https://"); return; }
+  const hasReceipt = !!$("vReceipt").files[0];
+  const receipt = hasReceipt ? await getReceipt("vReceipt") : null;
+  if(hasReceipt && !receipt) return;
+  const w = prepWa();
+  try{
+    await pushOwned("videoRequests", { name, link: safeUrl(link), desc, days: 30, price: 1000, receipt, uid: me.uid, mail: me.mail, t: Date.now() });
+  }catch(err){
+    if(w) w.close();
+    toast("ما قدرناش نسجل الطلب: " + err.message); return;
+  }
+  const text = `طلب إعلان فيديو في سوق مصر\nالمعلن: ${name}\nالرابط: ${safeUrl(link)}\nالوصف: ${desc || "—"}\nالمدة: 30 يوم · 1000 ج.م\n` +
+    (hasReceipt ? "اتبعت صورة الإيصال مع الطلب على الموقع ✅" : "هبعت صورة إيصال التحويل في الشات دا 📎");
   $("vName").value = ""; $("vLink").value = ""; $("vDesc").value = ""; $("vReceipt").value = "";
-  toast("اتسجل طلب الفيديو، هيتفعّل بعد وصول الإيصال ✅");
+  toast("اتسجل الطلب، هيفتح واتساب للإدارة ✅");
+  goWa(w, text);
 }
 
 /* ================= الشحن والدلفري ================= */
 async function signup(kind){
+  if(!requireLogin()) return;
   let n, p, extra, msg;
   if(kind === "ship"){
     n = $("cName").value.trim(); p = $("cPhone").value.trim(); extra = $("cAreas").value.trim();
     if(!n || !p){ toast("اكتب اسم الشركة ورقم التواصل"); return; }
     msg = `طلب تسجيل شركة شحن\nالشركة: ${n}\nالتواصل: ${p}\nالمحافظات: ${extra}`;
-    await fb.ref("signups").push({ kind, name: n, phone: p, areas: extra, t: Date.now() });
+    await pushOwned("signups", { kind, name: n, phone: p, areas: extra, uid: me.uid, t: Date.now() });
     $("cName").value = ""; $("cPhone").value = ""; $("cAreas").value = "";
   } else {
     n = $("dName").value.trim(); p = $("dPhone").value.trim(); extra = $("dVehicle").value; const a = $("dAreas").value.trim();
     if(!n || !p){ toast("اكتب اسمك ورقم واتساب"); return; }
     if(BAD.test(n + " " + a)){ toast("البيانات فيها روابط أو كلام ممنوع"); return; }
     msg = `تسجيل مندوب دلفري\nالاسم: ${n}\nالتواصل: ${p}\nوسيلة النقل: ${extra}\nالمناطق: ${a || "—"}`;
-    await fb.ref("signups").push({ kind, name: n, phone: p, vehicle: extra, areas: a, t: Date.now() });
+    await pushOwned("signups", { kind, name: n, phone: p, vehicle: extra, areas: a, uid: me.uid, t: Date.now() });
     $("dName").value = ""; $("dPhone").value = ""; $("dAreas").value = "";
   }
   toast("اتسجل الطلب ✅");
+  sendWa(msg);
 }
 
 /* ================= لوحة الأدمن ================= */
@@ -939,15 +1035,16 @@ function entries(obj){ return Object.entries(obj || {}).map(([id, x]) => ({ ...x
 function renderAdmin(){
   const adsP = entries(adRequests), vidP = entries(videoRequests), sig = entries(signups), req = entries(requests);
   const reported = chatMsgs.filter(m => Object.keys(m.reports || {}).length > 0);
+  const cts = entries(contactMsgs);
   const row = (html, buttons) => `<div class="adminItem">${html}<div class="rowBtns">${buttons}</div></div>`;
 
   $("adminBody").innerHTML = `
   <div class="adminSec"><h4>طلبات إعلانات (${adsP.length})</h4>
-    ${adsP.map(a => row(`<b>${esc(a.name)}</b><span>${a.days} يوم · ${a.price} ج.م</span>${a.link ? `<span dir="ltr">${esc(a.link)}</span>` : ""}${a.receipt ? `<img src="${a.receipt}" alt="إيصال" style="max-width:100%;border-radius:8px">` : ""}<small>${esc(a.mail)}</small>`,
+    ${adsP.map(a => row(`<b>${esc(a.name)}</b><span>${a.days} يوم · ${a.price} ج.م</span>${a.link ? `<span dir="ltr">${esc(a.link)}</span>` : ""}${a.receipt ? `<img src="${esc(a.receipt)}" alt="إيصال" style="max-width:100%;border-radius:8px">` : ""}<small>${esc(a.mail)}</small>`,
       `<button class="act" data-act="approveAd" data-id="${esc(a.id)}">✅ موافقة</button><button class="act danger" data-act="rejectAd" data-id="${esc(a.id)}">رفض</button>`)).join("") || `<p class="note">مفيش طلبات.</p>`}
   </div>
   <div class="adminSec"><h4>طلبات فيديو (${vidP.length})</h4>
-    ${vidP.map(a => row(`<b>${esc(a.name)}</b><span dir="ltr">${esc(a.link)}</span>${a.receipt ? `<img src="${a.receipt}" alt="إيصال" style="max-width:100%;border-radius:8px">` : ""}<small>${esc(a.desc || "")}</small>`,
+    ${vidP.map(a => row(`<b>${esc(a.name)}</b><span dir="ltr">${esc(a.link)}</span>${a.receipt ? `<img src="${esc(a.receipt)}" alt="إيصال" style="max-width:100%;border-radius:8px">` : ""}<small>${esc(a.desc || "")}</small>`,
       `<button class="act" data-act="approveVid" data-id="${esc(a.id)}">✅ موافقة</button><button class="act danger" data-act="rejectVid" data-id="${esc(a.id)}">رفض</button>`)).join("") || `<p class="note">مفيش طلبات.</p>`}
   </div>
   <div class="adminSec ownerOnly"><h4>تسجيلات الشحن والدلفري (${sig.length})</h4>
@@ -957,6 +1054,10 @@ function renderAdmin(){
   <div class="adminSec ownerOnly"><h4>طلبات الخدمات (${req.length})</h4>
     ${req.map(r => row(`<b>${esc(r.service)}</b><span>${esc(r.name)} · <span dir="ltr">${esc(showPhone(r.phone))}</span></span><small>${esc(r.note || "")}</small>`,
       `<button class="act danger" data-act="delRequest" data-id="${esc(r.id)}">حذف</button>`)).join("") || `<p class="note">مفيش طلبات.</p>`}
+  </div>
+  <div class="adminSec ownerOnly"><h4>رسايل التواصل (${cts.length})</h4>
+    ${cts.map(c => row(`<b>${esc(c.name)}</b><span>${esc(c.msg)}</span>`,
+      `<button class="act danger" data-act="delContact" data-id="${esc(c.id)}">حذف</button>`)).join("") || `<p class="note">مفيش رسايل.</p>`}
   </div>
   <div class="adminSec"><h4>رسايل مبلغ عنها (${reported.length})</h4>
     ${reported.map(m => row(`<b>${esc(m.name)}</b><span>${esc(m.text)}</span><small>🚩 ${Object.keys(m.reports).length} بلاغ</small>`,
@@ -987,58 +1088,35 @@ async function reject(kind, id){
   toast("اترفض الطلب");
 }
 
-/* ================= الموسيقى ================= */
-let ac = null, musicNodes = null;
-function startMusic(){
-  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-  if(ac.state === "suspended") ac.resume();
-  const master = ac.createGain();
-  master.gain.value = 0;
-  master.connect(ac.destination);
-  master.gain.linearRampToValueAtTime(0.08, ac.currentTime + 3);
-  const chords = [[220,277.18,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,293.66]];
-  const oscs = [];
-  chords[0].forEach(f => {
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = "sine"; o.frequency.value = f; g.gain.value = 0.3;
-    o.connect(g).connect(master); o.start(); oscs.push(o);
-  });
-  let step = 0;
-  const timer = setInterval(() => {
-    step = (step + 1) % chords.length;
-    const t = ac.currentTime;
-    oscs.forEach((o, i) => o.frequency.linearRampToValueAtTime(chords[step][i], t + 2.5));
-  }, 4000);
-  musicNodes = { master, oscs, timer };
-}
-function stopMusic(){
-  if(!musicNodes) return;
-  clearInterval(musicNodes.timer);
-  musicNodes.master.gain.linearRampToValueAtTime(0, ac.currentTime + 1);
-  const n = musicNodes; musicNodes = null;
-  setTimeout(() => n.oscs.forEach(o => { try{ o.stop(); }catch(e){} }), 1200);
-}
-function toggleMusic(){
-  const b = $("musicBtn");
-  if(musicNodes){ stopMusic(); b.classList.remove("on"); b.textContent = "🎵 تشغيل الموسيقى الهادية"; }
-  else { startMusic(); b.classList.add("on"); b.textContent = "🔊 إيقاف الموسيقى"; }
-}
-
 async function deleteAccount(){
   if(!me){ toast("سجّل دخولك الأول"); return; }
-  if(!confirm("هنحذف حسابك ومنتجاتك ورسايلك نهائياً. متأكد؟")) return;
+  if(!confirm("هنحذف حسابك ومنتجاتك ورسايلك وطلباتك نهائياً. متأكد؟")) return;
   try{
+    await auth.currentUser.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
     const uid = me.uid, updates = {};
-    const L = await fb.ref("listings").orderByChild("owner").equalTo(uid).once("value");
-    L.forEach(c => { updates["listings/" + c.key] = null; });
-    const C = await fb.ref("chat").orderByChild("uid").equalTo(uid).once("value");
-    C.forEach(c => { updates["chat/" + c.key] = null; });
+    const subs = (await fb.ref("userSubmissions/" + uid).once("value")).val() || {};
+    for(const path of Object.keys(subs)){
+      for(const key of Object.keys(subs[path] || {})) updates[path + "/" + key] = null;
+    }
+    for(const [path, field] of [["listings","owner"],["chat","uid"],["wanted","uid"]]){
+      const snap = await fb.ref(path).orderByChild(field).equalTo(uid).once("value");
+      snap.forEach(c => { updates[path + "/" + c.key] = null; });
+    }
+    const all = (await fb.ref("listings").once("value")).val() || {};
+    const eng = (await fb.ref("engage").once("value")).val() || {};
+    for(const lid of Object.keys(all)){
+      if(all[lid].owner === uid){ if(eng[lid]) updates["engage/" + lid] = null; continue; }
+      if(eng[lid] && eng[lid].interested && eng[lid].interested[uid]) updates[`engage/${lid}/interested/${uid}`] = null;
+      if(eng[lid] && eng[lid].ratings && eng[lid].ratings[uid]) updates[`engage/${lid}/ratings/${uid}`] = null;
+    }
+    updates["aiJobs/" + uid] = null;
+    updates["userSubmissions/" + uid] = null;
     await fb.ref().update(updates);
     await auth.currentUser.delete();
     closePrivacy();
     toast("اتحذف حسابك وبياناتك ✅");
   }catch(err){
-    toast(err.code === "auth/requires-recent-login" ? "سجّل خروج وادخل تاني، وبعدين احذف الحساب" : "حصلت مشكلة: " + err.message);
+    toast("حصلت مشكلة في حذف الحساب: " + err.message);
   }
 }
 
@@ -1113,18 +1191,18 @@ function renderWanted(){
       <span class="tag">👤 ${esc(w.name)} · 📍 ${esc(w.city || "—")}</span>
       <b>${esc(w.title)}</b>
       <small>${esc(w.desc || "")}</small>
-      <a class="btn wa" href="${waLink(w.phone, "مرحباً، شفت طلبك في سوق مصر: " + w.title)}" target="_blank" rel="noopener">💬 تواصل مع صاحب الطلب</a>
+      <a class="btn wa" href="${esc(waLink(w.phone, "مرحباً، شفت طلبك في سوق مصر: " + w.title))}" target="_blank" rel="noopener">💬 تواصل مع صاحب الطلب</a>
       ${can ? `<button class="act danger" data-act="delWanted" data-id="${esc(w.id)}">🗑️ حذف الطلب</button>` : ""}
     </div></div>`;
   }).join("") || `<p class="note">لسه مفيش طلبات. اكتب اللي إنت عايزه وخليهم يتواصلوا معاك.</p>`;
 }
 
 async function sendContact(){
-  if(!fb) return;
+  if(!requireLogin()) return;
   const name = $("ctName").value.trim(), msg = $("ctMsg").value.trim();
   if(!name || !msg){ toast("اكتب اسمك ورسالتك"); return; }
   if(BAD.test(msg)){ toast("الرسالة فيها روابط أو كلام ممنوع"); return; }
-  await fb.ref("contact").push({ name, msg, uid: me ? me.uid : "", t: Date.now() });
+  await pushOwned("contact", { name, msg, uid: me ? me.uid : "", t: Date.now() });
   $("ctName").value = ""; $("ctMsg").value = "";
   toast("وصلت رسالتك للإدارة ✅");
 }
@@ -1152,6 +1230,87 @@ async function addMod(){
   await fb.ref("mods/" + u).set(true);
   $("modUid").value = "";
   toast("اتضاف المشرف ✅");
+}
+
+window.addEventListener("unhandledrejection", e => toast("حصلت مشكلة: " + ((e.reason && e.reason.message) || "حاول تاني")));
+
+
+/* ================= الذكاء الاصطناعي ================= */
+const AI_LABELS = { content: "كتابة محتوى", translate: "ترجمة", summarize: "تلخيص", marketing: "أفكار تسويقية", replies: "ردود للعملاء" };
+let aiBusy = false, aiRef = null, aiUid = null;
+
+async function runAi(){
+  if(!requireLogin()) return;
+  if(aiBusy) return;
+  const prompt = $("aiPrompt").value.trim(), service = $("aiService").value;
+  if(!prompt){ toast("اكتب طلبك الأول"); return; }
+  aiBusy = true;
+  $("aiSubmit").disabled = true; $("aiSubmit").textContent = "جاري التنفيذ...";
+  const out = $("aiOut");
+  try{
+    const token = await auth.currentUser.getIdToken();
+    const r = await fetch(AI_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ service, prompt })
+    });
+    const data = await r.json().catch(() => ({}));
+
+    // الاتنين وقعوا: رسالة + زرار "حاول تاني"، والسؤال بيفضل في الخانة
+    if(r.status === 503){
+      out.style.display = "block";
+      out.textContent = "";
+      const p = document.createElement("p"); p.textContent = data.error;
+      const b = document.createElement("button");
+      b.className = "act"; b.textContent = "حاول تاني";
+      b.onclick = () => { out.style.display = "none"; runAi(); };
+      out.append(p, b);
+      return;
+    }
+    if(!r.ok){ toast(data.error || "حصلت مشكلة"); return; }
+
+    out.style.display = "block";
+    out.textContent = data.text;
+    $("aiLeft").textContent = "فاضل لك " + data.remaining + " طلب النهارده";
+    $("aiPrompt").value = "";
+    await fb.ref("aiJobs/" + me.uid).push({ service, prompt, text: data.text, t: Date.now() });
+  }catch(err){
+    toast("ما قدرناش نوصل للخدمة، جرب بعد شوية");
+  }finally{
+    aiBusy = false;
+    $("aiSubmit").disabled = false; $("aiSubmit").textContent = "نفّذ الطلب";
+  }
+}
+
+function watchAiHistory(){
+  if(!fb) return;
+  const uid = me ? me.uid : null;
+  if(uid === aiUid) return;
+  if(aiRef){ aiRef.off("value"); aiRef = null; }
+  aiUid = uid;
+  if(!uid){ $("aiHistory").textContent = ""; return; }
+  aiRef = fb.ref("aiJobs/" + uid).limitToLast(10);
+  aiRef.on("value", s => renderAiHistory(s.val() || {}));
+}
+
+function renderAiHistory(v){
+  const box = $("aiHistory");
+  box.textContent = "";
+  const list = Object.values(v).sort((a, b) => (b.t || 0) - (a.t || 0));
+  if(!list.length){
+    const p = document.createElement("p"); p.className = "note"; p.textContent = "لسه مفيش طلبات.";
+    box.append(p); return;
+  }
+  list.forEach(j => {
+    const d = document.createElement("div"); d.className = "adminItem";
+    const h = document.createElement("b");
+    h.textContent = (AI_LABELS[j.service] || j.service) + ": " + String(j.prompt || "").slice(0, 80);
+    const out = document.createElement("div");
+    out.style.whiteSpace = "pre-wrap";
+    out.textContent = j.text || "";
+    d.append(h, out);
+    box.append(d);
+  });
 }
 
 /* ================= البدء ================= */
