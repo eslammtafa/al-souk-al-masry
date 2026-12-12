@@ -148,6 +148,14 @@ footer{background:#f1f5f9}
 .adminBox .ownerOnly{display:none}
 .isOwner .ownerOnly{display:block}
 .star{color:#f59e0b}
+.globalSearch{max-width:560px;margin:14px auto 0;padding:0 14px;position:relative;z-index:4}
+.globalSearch input{border-radius:24px;padding:12px 18px;font-size:15px;box-shadow:0 4px 14px #0f172a1a;border:1px solid var(--line)}
+.phoneRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.contactBtns{display:inline-flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+.contactBtns a{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 9px;font-size:12px;text-decoration:none;color:var(--terra2);font-weight:bold}
+.contactBtns a.waMini{background:var(--wa);color:#04210f;border-color:transparent}
+.pendingTag{background:#fff3cd;color:#7a5200;font-size:12px;padding:3px 8px;border-radius:8px;align-self:flex-start}
+#listings .card{min-width:0}
 </style>
 </head>
 <body>
@@ -175,6 +183,7 @@ footer{background:#f1f5f9}
   <button class="pill admin" id="adminBtn" onclick="openAdmin()" style="display:none">🛠️ لوحة الأدمن</button>
 </div>
 
+<div class="globalSearch"><input id="globalSearch" type="search" autocomplete="off" placeholder="🔍 ابحث عن منتج أو بائع أو مدينة..."></div>
 <nav>
   <a href="#market">المنتجات</a>
   <a href="#add">اعرض منتجك</a>
@@ -231,7 +240,8 @@ footer{background:#f1f5f9}
       <input id="pPhone" placeholder="رقم واتساب للتواصل (01xxxxxxxxx)" dir="ltr">
       <label class="note" style="display:block">📷 صورة المنتج (اختياري، بتتضغط وتترفع تلقائياً)</label>
       <input id="pImg" type="file" accept="image/*">
-      <textarea id="pDesc" rows="3" placeholder="وصف المنتج"></textarea>
+      <label class="note" style="display:block">📝 وصف المنتج للمشترين (المواصفات، الحالة، المقاس...)</label>
+      <textarea id="pDesc" rows="4" maxlength="500" placeholder="اكتب وصف تفصيلي للمنتج أو الخدمة"></textarea>
       <input type="hidden" id="editId">
       <button class="act" id="pSubmit" onclick="saveListing()">نشر المنتج مجاناً</button>
       <button class="act grey" id="pCancel" onclick="cancelEdit()" style="display:none">إلغاء التعديل</button>
@@ -384,6 +394,9 @@ footer{background:#f1f5f9}
     <div class="row"><span>البائع</span><span id="mSeller"></span></div>
     <div class="row"><span>الواتساب</span><b id="mPhone" dir="ltr"></b></div>
     <a class="btn wa" id="mWa" href="#" target="_blank" rel="noopener">💬 كلم البائع على واتساب</a>
+    <a class="btn" id="mCall" href="#">📲 اتصال مباشر</a>
+    <div class="row"><span>الوصف</span></div>
+    <small id="mDesc" style="white-space:pre-wrap;color:var(--ink)"></small>
     <button class="act ghost" id="mShare">📤 شارك المنتج</button>
     <button class="act grey" onclick="closeM()">إغلاق</button>
   </div>
@@ -430,6 +443,8 @@ footer{background:#f1f5f9}
 </div>
 
 <footer>سوق مصر © 2026 · <a href="#" onclick="openPrivacy();return false">الخصوصية والشروط</a> · <a href="#contact">تواصل معانا</a></footer>
+
+<a class="fab" id="fabWa" href="#" target="_blank" rel="noopener" title="كلم الإدارة على واتساب">💬 الإدارة</a>
 
 <div class="toast" id="toast"></div>
 
@@ -481,6 +496,7 @@ let fb = null, auth = null, me = null, isAdmin = false;
 let rawListings = {}, engage = {}, listings = [], chatMsgs = [], ads = {}, videos = {}, adRequests = {}, videoRequests = {}, signups = {}, requests = {}, svcCount = {};
 let currentItem = null, currentSvc = null, editing = null, pendingImg = null, adIdx = 0;
 let adminBound = false, contactMsgs = {};
+let mods = {}, isMod = false, wanted = {}, allListings = [];
 
 /* ================= Firebase ================= */
 function initFirebase(){
@@ -582,7 +598,7 @@ function applyUser(){
   $("adminBtn").style.display = (isAdmin || isMod) ? "" : "none";
   if(isAdmin || isMod) bindAdmin();
   renderAccount(); renderWanted(); watchAiHistory();
-  renderMarket(); paintChat();
+  rebuildListings(); paintChat();
 }
 $("userTag").addEventListener("click", doLogin);
 
@@ -600,7 +616,7 @@ function filtered(){
   const t = $("fType").value;
   const c = $("fCity").value.trim().toLowerCase();
   let arr = listings.filter(l =>
-    (!q || [l.title, l.seller, l.desc].join(" ").toLowerCase().includes(q)) &&
+    (!q || [l.title, l.seller, l.desc, l.city, l.type].join(" ").toLowerCase().includes(q)) &&
     (!t || l.type === t) &&
     (!c || (l.city || "").toLowerCase().includes(c))
   );
@@ -611,11 +627,12 @@ function filtered(){
   return arr;
 }
 function rebuildListings(){
-  listings = Object.entries(rawListings).map(([id, x]) => {
+  allListings = Object.entries(rawListings).map(([id, x]) => {
     const e = engage[id] || {};
     const interested = e.interested || {}, ratings = e.ratings || {};
     return { ...x, id, interested, ratings, interest: Object.keys(interested).length };
   }).sort((a, b) => (b.created || 0) - (a.created || 0));
+  listings = allListings.filter(l => l.approved !== false || isAdmin || isMod || (me && l.owner === me.uid));
   renderMarket(); renderStats(); renderServices(); openFromHash();
 }
 function ratingHTML(l, mine){
@@ -625,6 +642,11 @@ function ratingHTML(l, mine){
   const canRate = !!me && !mine;
   const stars = [1,2,3,4,5].map(v => `<button class="star" data-act="rate" data-id="${esc(l.id)}" data-v="${v}" ${canRate ? "" : "disabled"}>${mineV >= v ? "★" : "☆"}</button>`).join("");
   return `<div class="rate"><small>⭐ ${avg} (${vals.length})</small><span>${stars}</span></div>`;
+}
+function phoneRowHTML(l){
+  const wa = esc(waLink(l.phone, "مرحباً، مهتم بـ: " + l.title + " (من سوق مصر)"));
+  return `<div class="phoneRow">📞 <b dir="ltr">${esc(showPhone(l.phone))}</b>
+    <span class="contactBtns"><a href="tel:+${esc(l.phone)}">📲 اتصال</a><a class="waMini" href="${wa}" target="_blank" rel="noopener" data-act="interest" data-id="${esc(l.id)}">💬 واتساب</a></span></div>`;
 }
 function cardHTML(l){
   const mine = me && l.owner === me.uid;
@@ -639,10 +661,11 @@ function cardHTML(l){
     </div>
     <div class="body">
       <span class="tag">🏪 ${esc(l.seller)} · 📍 ${esc(l.city || "—")}</span>
+      ${phoneRowHTML(l)}
+      ${l.approved === false ? `<span class="pendingTag">⏳ في انتظار موافقة الإدارة</span>` : ""}
       <b>${esc(l.title)}</b>
       <small>${esc(l.desc)}</small>
       <span class="price">${fmt(l.price)}</span>
-      <div class="phoneRow">📞 <b dir="ltr">${esc(phone)}</b></div>
       <a class="btn wa" href="${wa}" target="_blank" rel="noopener" data-act="interest" data-id="${esc(l.id)}">💬 واتساب البائع</a>
       <div class="rowBtns">
         <button class="act ghost" data-act="details" data-id="${esc(l.id)}">التفاصيل</button>
@@ -694,6 +717,11 @@ document.addEventListener("click", e => {
   if(act === "clearReports") { fb.ref("chat/" + id + "/reports").remove(); return; }
   if(act === "adminDelChat") { fb.ref("chat/" + id).remove(); return; }
   if(act === "delMod") { fb.ref("mods/" + id).remove(); return; }
+  if(act === "approveListing") { approveListing(id); return; }
+  if(act === "delAd") { delPublished("ads/" + id, "تحذف الإعلان ده من السوق؟"); return; }
+  if(act === "delVid") { delPublished("videos/" + id, "تحذف إعلان الفيديو ده؟"); return; }
+  if(act === "acceptSignup") { setAccepted("signups", id); return; }
+  if(act === "acceptRequest") { setAccepted("requests", id); return; }
 });
 
 function rateItem(id, v){
@@ -799,10 +827,10 @@ async function saveListing(){
       toast("اتحفظ التعديل ✅");
       cancelEdit();
     } else {
-      const item = { ...data, interest: 0, sold: false, owner: me.uid, created: Date.now() };
+      const item = { ...data, interest: 0, sold: false, approved: isAdmin || isMod, owner: me.uid, created: Date.now() };
       await fb.ref("listings").push(item);
       clearForm();
-      toast("اتنشر المنتج ✅");
+      toast(isAdmin || isMod ? "اتنشر المنتج ✅" : "اتنشر، هيظهر للناس بعد موافقة الإدارة ✅");
       location.hash = "#market";
     }
   }catch(err){
@@ -810,6 +838,19 @@ async function saveListing(){
   }
 }
 
+async function approveListing(id){
+  await fb.ref("listings/" + id + "/approved").set(true);
+  toast("اتقبل المنتج ✅");
+}
+async function delPublished(path, msg){
+  if(!confirm(msg)) return;
+  await fb.ref(path).remove();
+  toast("اتحذف ✅");
+}
+async function setAccepted(path, id){
+  await fb.ref(path + "/" + id + "/status").set("accepted");
+  toast("اتقبل ✅");
+}
 async function toggleSold(id){
   const l = listings.find(x => x.id === id);
   if(!l) return;
@@ -830,6 +871,8 @@ function openBuy(id){
   $("mPrice").textContent = fmt(l.price);
   $("mSeller").textContent = l.seller;
   $("mPhone").textContent = showPhone(l.phone);
+  $("mCall").href = "tel:+" + l.phone;
+  $("mDesc").textContent = l.desc && l.desc !== "—" ? l.desc : "لا يوجد وصف";
   $("mWa").href = waLink(l.phone, "مرحباً، مهتم بـ: " + l.title + " (من سوق مصر)");
   $("mWa").onclick = () => bumpInterest(l.id);
   $("mShare").onclick = () => shareItem(l.id);
@@ -1037,23 +1080,42 @@ function renderAdmin(){
   const reported = chatMsgs.filter(m => Object.keys(m.reports || {}).length > 0);
   const cts = entries(contactMsgs);
   const row = (html, buttons) => `<div class="adminItem">${html}<div class="rowBtns">${buttons}</div></div>`;
+  const liRow = l => row(`<b>${esc(l.title)}</b><span>${esc(l.seller)} · ${fmt(l.price)} · 📍 ${esc(l.city || "—")}</span><span dir="ltr">📞 ${esc(showPhone(l.phone))}</span><small>${l.approved === false ? "⏳ في انتظار القبول" : "✅ مقبول"}</small>`,
+    (l.approved === false ? `<button class="act" data-act="approveListing" data-id="${esc(l.id)}">✅ قبول</button>` : "") + `<button class="act danger" data-act="del" data-id="${esc(l.id)}">🗑️ حذف</button>`);
+  const wantedArr = entries(wanted), adsA = activeAds(), vidA = activeVideos();
+  const pendingN = allListings.filter(l => l.approved === false).length;
 
   $("adminBody").innerHTML = `
+  <div class="adminSec"><h4>المنتجات (${allListings.length} · في انتظار القبول: ${pendingN})</h4>
+    ${allListings.map(liRow).join("") || `<p class="note">مفيش منتجات.</p>`}
+  </div>
+  <div class="adminSec"><h4>المنشورات المطلوبة (${wantedArr.length})</h4>
+    ${wantedArr.map(w => row(`<b>${esc(w.title)}</b><span>${esc(w.name || "")} · <span dir="ltr">${esc(showPhone(w.phone))}</span></span><small>${esc(w.city || "")} ${esc(w.desc || "")}</small>`,
+      `<button class="act danger" data-act="delWanted" data-id="${esc(w.id)}">🗑️ حذف المنشور</button>`)).join("") || `<p class="note">مفيش منشورات.</p>`}
+  </div>
+  <div class="adminSec"><h4>الإعلانات النشطة (${adsA.length})</h4>
+    ${adsA.map(a => row(`<b>${esc(a.name)}</b>${a.link ? `<span dir="ltr">${esc(a.link)}</span>` : ""}`,
+      `<button class="act danger" data-act="delAd" data-id="${esc(a.id)}">🗑️ حذف الإعلان</button>`)).join("") || `<p class="note">مفيش إعلانات نشطة.</p>`}
+  </div>
+  <div class="adminSec"><h4>إعلانات الفيديو النشطة (${vidA.length})</h4>
+    ${vidA.map(v => row(`<b>${esc(v.name)}</b><span dir="ltr">${esc(v.link)}</span>`,
+      `<button class="act danger" data-act="delVid" data-id="${esc(v.id)}">🗑️ حذف الفيديو</button>`)).join("") || `<p class="note">مفيش فيديوهات نشطة.</p>`}
+  </div>
   <div class="adminSec"><h4>طلبات إعلانات (${adsP.length})</h4>
     ${adsP.map(a => row(`<b>${esc(a.name)}</b><span>${a.days} يوم · ${a.price} ج.م</span>${a.link ? `<span dir="ltr">${esc(a.link)}</span>` : ""}${a.receipt ? `<img src="${esc(a.receipt)}" alt="إيصال" style="max-width:100%;border-radius:8px">` : ""}<small>${esc(a.mail)}</small>`,
-      `<button class="act" data-act="approveAd" data-id="${esc(a.id)}">✅ موافقة</button><button class="act danger" data-act="rejectAd" data-id="${esc(a.id)}">رفض</button>`)).join("") || `<p class="note">مفيش طلبات.</p>`}
+      `<button class="act" data-act="approveAd" data-id="${esc(a.id)}">✅ قبول</button><button class="act danger" data-act="rejectAd" data-id="${esc(a.id)}">رفض</button>`)).join("") || `<p class="note">مفيش طلبات.</p>`}
   </div>
   <div class="adminSec"><h4>طلبات فيديو (${vidP.length})</h4>
     ${vidP.map(a => row(`<b>${esc(a.name)}</b><span dir="ltr">${esc(a.link)}</span>${a.receipt ? `<img src="${esc(a.receipt)}" alt="إيصال" style="max-width:100%;border-radius:8px">` : ""}<small>${esc(a.desc || "")}</small>`,
-      `<button class="act" data-act="approveVid" data-id="${esc(a.id)}">✅ موافقة</button><button class="act danger" data-act="rejectVid" data-id="${esc(a.id)}">رفض</button>`)).join("") || `<p class="note">مفيش طلبات.</p>`}
+      `<button class="act" data-act="approveVid" data-id="${esc(a.id)}">✅ قبول</button><button class="act danger" data-act="rejectVid" data-id="${esc(a.id)}">رفض</button>`)).join("") || `<p class="note">مفيش طلبات.</p>`}
   </div>
   <div class="adminSec ownerOnly"><h4>تسجيلات الشحن والدلفري (${sig.length})</h4>
     ${sig.map(s => row(`<b>${s.kind === "ship" ? "🚚 شحن" : "🛵 دلفري"}: ${esc(s.name)}</b><span dir="ltr">${esc(s.phone)}</span><small>${esc(s.areas || "")} ${esc(s.vehicle || "")}</small>`,
-      `<button class="act danger" data-act="delSignup" data-id="${esc(s.id)}">حذف</button>`)).join("") || `<p class="note">مفيش تسجيلات.</p>`}
+      `<button class="act" data-act="acceptSignup" data-id="${esc(s.id)}">✅ قبول</button><button class="act danger" data-act="delSignup" data-id="${esc(s.id)}">حذف</button>`)).join("") || `<p class="note">مفيش تسجيلات.</p>`}
   </div>
   <div class="adminSec ownerOnly"><h4>طلبات الخدمات (${req.length})</h4>
     ${req.map(r => row(`<b>${esc(r.service)}</b><span>${esc(r.name)} · <span dir="ltr">${esc(showPhone(r.phone))}</span></span><small>${esc(r.note || "")}</small>`,
-      `<button class="act danger" data-act="delRequest" data-id="${esc(r.id)}">حذف</button>`)).join("") || `<p class="note">مفيش طلبات.</p>`}
+      `<button class="act" data-act="acceptRequest" data-id="${esc(r.id)}">✅ قبول</button><button class="act danger" data-act="delRequest" data-id="${esc(r.id)}">حذف</button>`)).join("") || `<p class="note">مفيش طلبات.</p>`}
   </div>
   <div class="adminSec ownerOnly"><h4>رسايل التواصل (${cts.length})</h4>
     ${cts.map(c => row(`<b>${esc(c.name)}</b><span>${esc(c.msg)}</span>`,
@@ -1155,7 +1217,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
 }
 
 /* ================= المشرفين والمطلوب والمفضلة والحساب ================= */
-let mods = {}, isMod = false, wanted = {};
+// mods / isMod / wanted اتعرفوا فوق مع الحالة
 
 function favs(){ try{ return JSON.parse(localStorage.getItem("souq_fav") || "[]"); }catch(e){ return []; } }
 function isFav(id){ return favs().includes(id); }
@@ -1315,6 +1377,9 @@ function renderAiHistory(v){
 
 /* ================= البدء ================= */
 ["qSearch","fType","fCity","fSort"].forEach(id => $(id).addEventListener(id === "qSearch" || id === "fCity" ? "input" : "change", renderMarket));
+$("globalSearch").addEventListener("input", e => { $("qSearch").value = e.target.value; renderMarket(); });
+$("qSearch").addEventListener("input", e => { $("globalSearch").value = e.target.value; });
+$("fabWa").href = waLink(WA, "مرحباً، عندي استفسار من سوق مصر");
 initFirebase();
 </script>
 </body>
