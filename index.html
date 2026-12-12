@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://YOUR-DOMAIN/">
 <meta property="og:image" content="https://YOUR-DOMAIN/icon-512.png">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#1e3a8a">
+<meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -67,8 +67,9 @@ main{padding:12px;max-width:1400px;margin:0 auto}
 .panel h2{color:var(--terra2);margin:0 0 12px;font-size:21px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .panel h2::before{content:"";width:6px;height:22px;border-radius:3px;background:linear-gradient(var(--gold),var(--terra))}
 
-.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin-bottom:14px}
-@media(max-width:700px){.filters{grid-template-columns:1fr 1fr}}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.filters #qSearch{grid-column:1/-1}
+@media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters #qSearch{grid-column:1/-1}}
 #listings{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
@@ -128,20 +129,20 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
 footer{text-align:center;padding:24px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);margin-top:24px;background:var(--sand)}
 footer a{color:var(--terra2)}
 
-:root{--terra:#2563eb;--terra2:#1e3a8a;--gold:#f59e0b;--gold2:#fde68a;--papyrus:#f8fafc;--sand:#eef2f7;--ink:#0f172a;--mut:#64748b;--nile:#0d9488;--card:#ffffff;--line:#e2e8f0;--danger:#dc2626}
+:root{--terra:#2563eb;--terra2:#0f172a;--gold:#f59e0b;--gold2:#fde68a;--papyrus:#f8fafc;--sand:#f1f5f9;--ink:#0f172a;--mut:#64748b;--nile:#0f766e;--card:#ffffff;--line:#e2e8f0;--danger:#dc2626}
 .sun{display:none}
-header{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#2563eb 100%)!important}
+header{background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#2563eb 100%)!important}
 header::after{background:var(--papyrus)}
-.logo{background:#fff;color:#1e3a8a;border:0}
-.slogan{background:#fff;color:#1e3a8a}
+.logo{background:#fff;color:#0f172a;border:0}
+.slogan{background:#fff;color:#0f172a}
 .stat{background:#ffffff1f;border:1px solid #ffffff33}
 .stat b{color:#fff}
 .panel{border-radius:16px;box-shadow:0 1px 3px #0f172a14}
 .card{border-radius:14px}
 .card:hover{box-shadow:0 10px 24px #0f172a1f}
-.panel h2::before{background:linear-gradient(#2563eb,#1e3a8a)}
-button.act,a.btn{background:linear-gradient(135deg,#2563eb,#1e40af)}
-button.ghost{color:#1e3a8a;border-color:#2563eb}
+.panel h2::before{background:linear-gradient(#2563eb,#0f172a)}
+button.act,a.btn{background:linear-gradient(135deg,#2563eb,#1e3a5f)}
+button.ghost{color:#0f172a;border-color:#2563eb}
 footer{background:#f1f5f9}
 #listings{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:560px){#listings{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -175,6 +176,15 @@ footer{background:#f1f5f9}
 .inboxItem{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;display:grid;gap:6px;font-size:13px}
 .inboxItem .rowBtns{margin-top:0}
 .vidPlayer{width:100%;border-radius:10px;background:#000;max-height:260px}
+.catBar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin-bottom:6px}
+.catBar button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:7px 14px;font-size:13px;font-weight:bold;cursor:pointer;white-space:nowrap}
+.catBar button.on{background:var(--terra);color:#fff;border-color:var(--terra)}
+#svcGrid,#svcReal{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:560px){#svcGrid,#svcReal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:840px){#svcGrid,#svcReal{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){#svcGrid,#svcReal{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#svcGrid .card .body,#svcReal .card .body{padding:10px;gap:4px}
+#svcGrid .card .body b{font-size:14px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -240,6 +250,7 @@ footer{background:#f1f5f9}
         <option value="popular">الأكثر اهتماماً</option>
       </select>
     </div>
+    <div class="catBar" id="catBar"></div>
     <div id="adSlot" style="margin-bottom:14px"></div>
     <div id="listings"></div>
   </div>
@@ -254,6 +265,7 @@ footer{background:#f1f5f9}
         <option value="منتج رقمي">منتج رقمي</option>
         <option value="خدمة">خدمة</option>
       </select>
+      <select id="pCat"><option value="إلكترونيات">إلكترونيات</option><option value="موبايلات وإكسسوارات">موبايلات وإكسسوارات</option><option value="ملابس وأزياء">ملابس وأزياء</option><option value="أحذية وشنط">أحذية وشنط</option><option value="أثاث ومنزل">أثاث ومنزل</option><option value="سيارات وقطع غيار">سيارات وقطع غيار</option><option value="عقارات">عقارات</option><option value="جمال وعناية">جمال وعناية</option><option value="صحة">صحة</option><option value="أطفال">أطفال</option><option value="رياضة">رياضة</option><option value="كتب ومستلزمات">كتب ومستلزمات</option><option value="طعام ومشروبات">طعام ومشروبات</option><option value="حيوانات أليفة">حيوانات أليفة</option><option value="هدايا">هدايا</option><option value="أخرى">أخرى</option></select>
       <input id="pPrice" type="number" min="1" step="1" placeholder="السعر بالجنيه المصري">
       <input id="pCity" placeholder="المدينة (مثال: القاهرة)" maxlength="40">
       <input id="pPhone" placeholder="رقم واتساب للتواصل (01xxxxxxxxx)" dir="ltr">
@@ -307,11 +319,9 @@ footer{background:#f1f5f9}
     <h2>إعلان فيديو 🎬 <span class="freeTag">١٠٠٠ ج.م</span></h2>
     <div class="form">
       <div id="videosList" class="form"></div>
-      <div class="note">أي حد يقدر يعرض إعلان فيديو في السوق بمقابل ١٠٠٠ جنيه لمدة ٣٠ يوم. ابعت رابط الفيديو (يوتيوب أو فيسبوك أو تيك توك)، أو ارفع الفيديو نفسه، وهنفعّله بعد الدفع.</div>
+      <div class="note">أي حد يقدر يعرض إعلان فيديو في السوق بمقابل ١٠٠٠ جنيه لمدة ٣٠ يوم. ابعت رابط الفيديو (يوتيوب أو فيسبوك أو تيك توك)، وهنفعّله بعد الدفع.</div>
       <input id="vName" placeholder="اسم المعلن">
-      <input id="vLink" type="url" placeholder="رابط الفيديو (اختياري لو هترفع الفيديو)" dir="ltr">
-      <label class="note" style="display:block">🎞️ أو ارفع ملف الفيديو نفسه (MP4 أو MOV، لحد 50 ميجا)</label>
-      <input id="vFile" type="file" accept="video/*">
+      <input id="vLink" type="url" placeholder="رابط الفيديو (يوتيوب أو غيره)" dir="ltr">
       <input id="vDesc" placeholder="وصف قصير للإعلان">
       <label class="note" style="display:block">📎 صورة إيصال التحويل (اختيارية، ممكن تبعتها على واتساب)</label><input id="vReceipt" type="file" accept="image/*">
       <div class="vf">🔒 بيانات الدفع (رقم فودافون كاش) هتوصلك من الإدارة بعد ما تبعت الطلب.<br><span class="note">اضغط "تأكيد الحجز" الأول، وهنبعتلك بيانات الدفع على واتساب.</span></div>
@@ -505,7 +515,8 @@ const FIREBASE_CONFIG = {
 };
 const BAD = /(https?:\/\/|www\.|\.com|\.net|\.org|wa\.me|t\.me)|(كس|متناك|شرموط|يا ابن ال)|(\d[\s-]*){8,}|[٠-٩]([\s-]*[٠-٩]){7,}/i;
 const CHAT_BAD = /(كس|متناك|شرموط|يا ابن ال)|(\d[\s-]*){8,}|[٠-٩]([\s-]*[٠-٩]){7,}/i;
-const SERVICES = ["تصميم شعار","تصميم سوشيال ميديا","كتابة محتوى","ترجمة نصوص","مونتاج فيديو","تطوير مواقع","تطبيقات موبايل","تصوير منتجات","دروس خصوصية","تصميم داخلي","توصيل محلي","تنظيف منازل","صيانة أجهزة","تنظيم فعاليات","إدارة صفحات","تصميم قوالب","طباعة","صيانة سيارات","نقل أثاث","تصوير عقارات"];
+const CATS = ["إلكترونيات","موبايلات وإكسسوارات","ملابس وأزياء","أحذية وشنط","أثاث ومنزل","سيارات وقطع غيار","عقارات","جمال وعناية","صحة","أطفال","رياضة","كتب ومستلزمات","طعام ومشروبات","حيوانات أليفة","هدايا","أخرى"];
+const SERVICES = ["تصميم شعار", "تصميم سوشيال ميديا", "كتابة محتوى", "ترجمة نصوص", "مونتاج فيديو", "تطوير مواقع", "تطبيقات موبايل", "تصوير منتجات", "دروس خصوصية", "تصميم داخلي", "توصيل محلي", "تنظيف منازل", "صيانة أجهزة", "تنظيم فعاليات", "إدارة صفحات", "تصميم قوالب", "طباعة", "صيانة سيارات", "نقل أثاث", "تصوير عقارات", "تصميم ألعاب", "تطوير ألعاب", "برمجة بوتات", "تحرير صوت", "تصميم فيديو إعلاني", "إدارة تيك توك", "تصوير فوتوغرافي", "تصميم واجهات UI/UX", "كتابة سيناريو", "ترجمة مواقع", "محاسبة وضرائب", "استشارات قانونية", "مدرب لياقة", "مدرب أونلاين", "تنظيم حفلات", "تصميم دعوات", "خياطة وتفصيل", "نجارة", "سباكة", "كهرباء منازل", "تركيب تكييف", "نقاشة ودهان", "تنسيق حدائق", "غسيل سيارات", "حجز سفر وتذاكر", "تنظيف مكاتب", "رعاية أطفال", "تعليم لغات أونلاين", "صيانة كمبيوتر", "تصميم إنفوجرافيك", "إدارة إعلانات ممولة", "تسويق عبر واتساب", "تصميم لوجو للمطاعم", "صيانة موبايلات", "تصليح ساعات", "تنظيف سجاد وكنب", "تصميم مواقع ووردبريس", "تجهيز مطاعم وكافيهات", "تصوير مناسبات", "مونتاج ريلز"];
 
 /* ================= أدوات ================= */
 const $ = id => document.getElementById(id);
@@ -540,6 +551,7 @@ let rawListings = {}, engage = {}, listings = [], chatMsgs = [], ads = {}, video
 let currentItem = null, currentSvc = null, editing = null, pendingImg = null, adIdx = 0;
 let adminBound = false, contactMsgs = {};
 let mods = {}, isMod = false, wanted = {}, allListings = [];
+let activeCat = "";
 
 /* ================= Firebase ================= */
 function initFirebase(){
@@ -665,10 +677,11 @@ function normAr(s){
 function filtered(){
   const terms = normAr($("qSearch").value).split(" ").filter(Boolean);
   const t = $("fType").value;
+  const cat = activeCat;
   const c = normAr($("fCity").value);
   const arr = listings.filter(l => {
     const hay = normAr([l.title, l.seller, l.desc, l.city, l.type].join(" "));
-    return terms.every(w => hay.includes(w)) && (!t || l.type === t) && (!c || normAr(l.city).includes(c));
+    return terms.every(w => hay.includes(w)) && (!t || l.type === t) && (!cat || l.cat === cat) && (!c || normAr(l.city).includes(c));
   });
   const s = $("fSort").value;
   if(s === "cheap") arr.sort((a, b) => a.price - b.price);
@@ -733,8 +746,13 @@ function cardHTML(l){
     </div>
   </div>`;
 }
+function renderCatBar(){
+  const all = ["", ...CATS];
+  $("catBar").innerHTML = all.map(c => `<button class="${c === activeCat ? "on" : ""}" data-act="cat" data-cat="${esc(c)}">${c || "الكل"}</button>`).join("");
+}
 function renderMarket(){
   const arr = filtered();
+  renderCatBar();
   $("listings").innerHTML = arr.map(cardHTML).join("") ||
     `<p class="note">${listings.length ? "مفيش منتجات مطابقة للبحث." : "لا توجد منتجات بعد، كن أول من ينشر!"}</p>`;
   renderAdSlot();
@@ -747,6 +765,7 @@ document.addEventListener("click", e => {
   const act = el.dataset.act, id = el.dataset.id;
   if(act === "interest") { bumpInterest(id); return; }
   if(act === "inquire") { openInquiry(id, el.dataset.title); return; }
+  if(act === "cat") { activeCat = el.dataset.cat; renderMarket(); return; }
   if(act === "delInbox") { fb.ref("inbox/" + me.uid + "/" + id).remove(); return; }
   if(act === "rate") { rateItem(id, Number(el.dataset.v)); return; }
   if(act === "fav") { toggleFav(id); return; }
@@ -833,6 +852,7 @@ function clearForm(){
   ["pTitle","pPrice","pCity","pPhone","pDesc"].forEach(id => $(id).value = "");
   $("pImg").value = ""; pendingImg = null;
   $("pType").value = "منتج مادي";
+  $("pCat").value = "أخرى";
 }
 function cancelEdit(){
   editing = null; $("editId").value = "";
@@ -848,6 +868,7 @@ function startEdit(id){
   $("sName").value = l.seller || "";
   $("pTitle").value = l.title || "";
   $("pType").value = l.type || "منتج مادي";
+  $("pCat").value = l.cat || "أخرى";
   $("pPrice").value = l.price || "";
   $("pCity").value = l.city || "";
   $("pPhone").value = showPhone(l.phone);
@@ -868,7 +889,7 @@ async function saveListing(){
   if(BAD.test([title, desc, seller].join(" "))){ toast("الاسم أو الوصف فيه روابط أو كلام ممنوع"); return; }
   if(seller.length > 60 || title.length > 120 || city.length > 40 || desc.length > 500 || price > 10000000){ toast("في خانة أطول من المسموح أو السعر كبير جداً"); return; }
 
-  const data = { seller, title, type: $("pType").value, price, city, phone, desc: desc || "—" };
+  const data = { seller, title, type: $("pType").value, cat: $("pCat").value || "أخرى", price, city, phone, desc: desc || "—" };
   if(pendingImg) data.img = pendingImg;
 
   try{
@@ -1160,35 +1181,22 @@ async function buyAd(){
 async function buyVideoAd(){
   if(!requireLogin()) return;
   const name = $("vName").value.trim(), link = $("vLink").value.trim(), desc = $("vDesc").value.trim();
-  const file = $("vFile").files[0] || null;
-  if(!name){ toast("اكتب اسم المعلن"); return; }
-  if(!link && !file){ toast("ابعت رابط الفيديو أو ارفع الفيديو نفسه"); return; }
+  if(!name || !link){ toast("اكتب اسم المعلن ورابط الفيديو"); return; }
   if(BAD.test(name + " " + desc)){ toast("البيانات فيها كلام ممنوع"); return; }
-  if(link && !safeUrl(link)){ toast("رابط الفيديو لازم يكون https://"); return; }
-  if(file && file.size > 50 * 1024 * 1024){ toast("الفيديو أكبر من 50 ميجا، اضغطه أو ابعت رابط"); return; }
-  if(file && !stor){ toast("رفع الفيديو مش متاح دلوقتي، ابعت رابط"); return; }
+  if(!safeUrl(link)){ toast("رابط الفيديو لازم يكون https://"); return; }
   const hasReceipt = !!$("vReceipt").files[0];
   const receipt = hasReceipt ? await getReceipt("vReceipt") : null;
   if(hasReceipt && !receipt) return;
   const w = prepWa();
-  let finalLink = safeUrl(link), isFile = false;
   try{
-    if(file){
-      toast("جاري رفع الفيديو...");
-      const safeName = file.name.replace(/[^\w.\-]/g, "_");
-      const snap = await stor.ref(`videoAds/${me.uid}/${Date.now()}_${safeName}`).put(file, { contentType: file.type || "video/mp4" });
-      finalLink = await snap.ref.getDownloadURL();
-      isFile = true;
-    }
-    await pushOwned("videoRequests", { name, link: finalLink, file: isFile, desc, days: 30, price: 1000, receipt, uid: me.uid, mail: me.mail, t: Date.now() });
+    await pushOwned("videoRequests", { name, link: safeUrl(link), desc, days: 30, price: 1000, receipt, uid: me.uid, mail: me.mail, t: Date.now() });
   }catch(err){
     if(w) w.close();
     toast("ما قدرناش نسجل الطلب: " + err.message); return;
   }
-  const shownLink = isFile ? "فيديو مرفوع على الموقع" : finalLink;
-  const text = `طلب إعلان فيديو في سوق مصر\nالمعلن: ${name}\nالفيديو: ${shownLink}\nالوصف: ${desc || "—"}\nالمدة: 30 يوم · 1000 ج.م\n` +
+  const text = `طلب إعلان فيديو في سوق مصر\nالمعلن: ${name}\nالرابط: ${safeUrl(link)}\nالوصف: ${desc || "—"}\nالمدة: 30 يوم · 1000 ج.م\n` +
     (hasReceipt ? "اتبعت صورة الإيصال مع الطلب على الموقع ✅" : "هبعت صورة إيصال التحويل في الشات دا 📎");
-  $("vName").value = ""; $("vLink").value = ""; $("vDesc").value = ""; $("vReceipt").value = ""; $("vFile").value = "";
+  $("vName").value = ""; $("vLink").value = ""; $("vDesc").value = ""; $("vReceipt").value = "";
   toast("اتسجل الطلب، هيفتح واتساب للإدارة ✅");
   goWa(w, text);
 }
