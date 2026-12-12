@@ -22,6 +22,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <style>
 :root{
   --terra:#b5562b; --terra2:#8a3b1c; --gold:#e0a526; --gold2:#f7d46b;
@@ -59,7 +60,7 @@ nav{display:flex;gap:6px;overflow-x:auto;padding:12px 10px;background:var(--sand
 nav a{flex:0 0 auto;color:var(--terra2);text-decoration:none;border:1px solid var(--terra);background:#fff;padding:7px 14px;border-radius:20px;font-size:14px;font-weight:bold}
 nav a:hover{background:var(--terra);color:#fff}
 
-main{padding:18px;max-width:1200px;margin:0 auto}
+main{padding:12px;max-width:1400px;margin:0 auto}
 .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;scroll-margin-top:80px;box-shadow:0 6px 18px #6b3a1a14}
 .panel.wide{grid-column:1/-1}
@@ -114,7 +115,7 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
 .toast{position:fixed;bottom:80px;inset-inline-start:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:20;display:none;font-size:14px;max-width:90vw;text-align:center}
 .toast.on{display:block}
 #chatBox{height:320px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:82%;background:#fbf4e4;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.msg{overflow-wrap:anywhere;max-width:82%;background:#fbf4e4;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .msg.me{align-self:flex-end;background:#e8f6ef}
 .msg small{color:var(--terra2);font-weight:bold}
 .msgActs{display:flex;gap:10px;margin-top:4px}
@@ -142,8 +143,12 @@ header::after{background:var(--papyrus)}
 button.act,a.btn{background:linear-gradient(135deg,#2563eb,#1e40af)}
 button.ghost{color:#1e3a8a;border-color:#2563eb}
 footer{background:#f1f5f9}
-#listings,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(min-width:720px){#listings{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+#listings{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:560px){#listings{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:840px){#listings{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){#listings{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:720px){.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 @media(max-width:340px){#listings,.grid{grid-template-columns:1fr}}
 .adminBox .ownerOnly{display:none}
 .isOwner .ownerOnly{display:block}
@@ -156,6 +161,20 @@ footer{background:#f1f5f9}
 .contactBtns a.waMini{background:var(--wa);color:#04210f;border-color:transparent}
 .pendingTag{background:#fff3cd;color:#7a5200;font-size:12px;padding:3px 8px;border-radius:8px;align-self:flex-start}
 #listings .card{min-width:0}
+.card .photo{height:auto;aspect-ratio:1/1;flex:none;background:#f8f5ef}
+.card .body{padding:9px 10px;gap:4px}
+.card .body small{font-size:11px}
+.ttl{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;min-height:2.9em;margin:0}
+.cardMeta{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;color:var(--mut)}
+.sellerLine{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cardActs{display:flex;gap:6px;align-items:stretch;margin-top:2px}
+.cardActs .inqBtn{flex:1}
+.cardActs .act.sq{width:auto;padding:8px 10px;flex:0 0 auto}
+.inqBtn{background:var(--wa);color:#04210f;border:0;border-radius:10px;padding:9px 10px;font-weight:bold;font-size:13px;cursor:pointer;width:100%}
+.inqBtn:hover{filter:brightness(1.05)}
+.inboxItem{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;display:grid;gap:6px;font-size:13px}
+.inboxItem .rowBtns{margin-top:0}
+.vidPlayer{width:100%;border-radius:10px;background:#000;max-height:260px}
 </style>
 </head>
 <body>
@@ -178,7 +197,7 @@ footer{background:#f1f5f9}
 
 <div class="bar">
     <button class="pill login" id="loginBtn" onclick="doLogin()">👤 دخول بجوجل</button>
-  <button class="pill install" id="installBtn" onclick="installApp()" style="display:none;background:var(--wa);color:#04210f">📲 نزّل التطبيق</button>
+  <button class="pill install" id="installBtn" onclick="installApp()" style="background:var(--wa);color:#04210f">📲 نزّل التطبيق</button>
   <span class="userTag" id="userTag" style="display:none"></span>
   <button class="pill admin" id="adminBtn" onclick="openAdmin()" style="display:none">🛠️ لوحة الأدمن</button>
 </div>
@@ -228,15 +247,15 @@ footer{background:#f1f5f9}
   <div class="panel" id="add">
     <h2>اعرض منتجك <span class="freeTag">مجاني</span></h2>
     <div class="form">
-      <input id="sName" placeholder="اسم البائع أو المتجر">
-      <input id="pTitle" placeholder="اسم المنتج أو الخدمة">
+      <input id="sName" placeholder="اسم البائع أو المتجر" maxlength="60">
+      <input id="pTitle" placeholder="اسم المنتج أو الخدمة" maxlength="120">
       <select id="pType">
         <option value="منتج مادي">منتج مادي</option>
         <option value="منتج رقمي">منتج رقمي</option>
         <option value="خدمة">خدمة</option>
       </select>
       <input id="pPrice" type="number" min="1" step="1" placeholder="السعر بالجنيه المصري">
-      <input id="pCity" placeholder="المدينة (مثال: القاهرة)">
+      <input id="pCity" placeholder="المدينة (مثال: القاهرة)" maxlength="40">
       <input id="pPhone" placeholder="رقم واتساب للتواصل (01xxxxxxxxx)" dir="ltr">
       <label class="note" style="display:block">📷 صورة المنتج (اختياري، بتتضغط وتترفع تلقائياً)</label>
       <input id="pImg" type="file" accept="image/*">
@@ -278,8 +297,8 @@ footer{background:#f1f5f9}
       <input id="adName" placeholder="اسم المعلن أو المنتج">
       <input id="adLink" placeholder="رابط (اختياري)" dir="ltr">
       <label class="note" style="display:block">📎 صورة إيصال التحويل (اختيارية، ممكن تبعتها على واتساب)</label><input id="adReceipt" type="file" accept="image/*">
-      <div class="vf">ادفع عن طريق <b>فودافون كاش</b><br>على الرقم: <strong>01012372110</strong><br><span class="note">بعد التحويل اضغط تأكيد الحجز، وهيفتح واتساب للإدارة ابعت فيه صورة الإيصال عشان نفعّل الإعلان</span></div>
-      <a class="btn wa" href="https://wa.me/201012372110?text=%D8%B7%D9%84%D8%A8%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%20%D9%81%D9%8A%20%D8%B3%D9%88%D9%82%20%D9%85%D8%B5%D8%B1" target="_blank" rel="noopener">💬 ابعت الإيصال للإدارة على واتساب</a>
+      <div class="vf">🔒 بيانات الدفع (رقم فودافون كاش) هتوصلك من الإدارة بعد ما تبعت الطلب.<br><span class="note">اضغط "تأكيد الحجز" الأول، وهنبعتلك بيانات الدفع على واتساب.</span></div>
+      <button class="act ghost" onclick="sendWa('طلب بيانات الدفع لإعلان في سوق مصر')">📨 ابعت طلبك للإدارة على واتساب</button>
       <button class="act" onclick="buyAd()">تأكيد الحجز وإرسال الطلب على واتساب</button>
     </div>
   </div>
@@ -288,13 +307,15 @@ footer{background:#f1f5f9}
     <h2>إعلان فيديو 🎬 <span class="freeTag">١٠٠٠ ج.م</span></h2>
     <div class="form">
       <div id="videosList" class="form"></div>
-      <div class="note">أي حد يقدر يعرض إعلان فيديو في السوق بمقابل ١٠٠٠ جنيه لمدة ٣٠ يوم. ابعت رابط الفيديو (يوتيوب أو فيسبوك أو تيك توك) وهنفعّله بعد الدفع.</div>
+      <div class="note">أي حد يقدر يعرض إعلان فيديو في السوق بمقابل ١٠٠٠ جنيه لمدة ٣٠ يوم. ابعت رابط الفيديو (يوتيوب أو فيسبوك أو تيك توك)، أو ارفع الفيديو نفسه، وهنفعّله بعد الدفع.</div>
       <input id="vName" placeholder="اسم المعلن">
-      <input id="vLink" type="url" placeholder="رابط الفيديو" dir="ltr">
+      <input id="vLink" type="url" placeholder="رابط الفيديو (اختياري لو هترفع الفيديو)" dir="ltr">
+      <label class="note" style="display:block">🎞️ أو ارفع ملف الفيديو نفسه (MP4 أو MOV، لحد 50 ميجا)</label>
+      <input id="vFile" type="file" accept="video/*">
       <input id="vDesc" placeholder="وصف قصير للإعلان">
       <label class="note" style="display:block">📎 صورة إيصال التحويل (اختيارية، ممكن تبعتها على واتساب)</label><input id="vReceipt" type="file" accept="image/*">
-      <div class="vf">ادفع <b>1000 جنيه</b> عن طريق <b>فودافون كاش</b><br>على الرقم: <strong>01012372110</strong><br><span class="note">بعد التحويل اضغط تأكيد الحجز، وهيفتح واتساب للإدارة ابعت فيه صورة الإيصال</span></div>
-      <a class="btn wa" href="https://wa.me/201012372110?text=%D8%B7%D9%84%D8%A8%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%20%D9%81%D9%8A%20%D8%B3%D9%88%D9%82%20%D9%85%D8%B5%D8%B1" target="_blank" rel="noopener">💬 ابعت الإيصال للإدارة على واتساب</a>
+      <div class="vf">🔒 بيانات الدفع (رقم فودافون كاش) هتوصلك من الإدارة بعد ما تبعت الطلب.<br><span class="note">اضغط "تأكيد الحجز" الأول، وهنبعتلك بيانات الدفع على واتساب.</span></div>
+      <button class="act ghost" onclick="sendWa('طلب بيانات الدفع لإعلان في سوق مصر')">📨 ابعت طلبك للإدارة على واتساب</button>
       <button class="act" onclick="buyVideoAd()">تأكيد الحجز وإرسال الطلب على واتساب</button>
     </div>
   </div>
@@ -357,6 +378,8 @@ footer{background:#f1f5f9}
   <div class="panel" id="account">
     <h2>حسابي 👤</h2>
     <div id="accBody" class="form"></div>
+    <h3 style="margin:14px 0 8px;color:var(--terra2)">📥 صندوق الرسايل</h3>
+    <div id="inboxList" class="form"><p class="note">سجّل دخولك عشان تشوف رسايلك.</p></div>
   </div>
 
   <div class="panel wide" id="chat">
@@ -368,7 +391,7 @@ footer{background:#f1f5f9}
       <input id="chatText" placeholder="اكتب رسالتك..." maxlength="300" onkeydown="if(event.key==='Enter')sendChat()">
       <button class="act" style="width:auto;padding:10px 18px" onclick="sendChat()">إرسال</button>
     </div>
-    <div class="note">ممنوع الروابط والشتيمة. الرسالة بتتخفي تلقائياً لما 3 أشخاص يبلغوا عنها، والأدمن بيشيلها نهائياً.</div>
+    <div class="note">الروابط (https) مسموحة، ممنوع الشتيمة وأرقام التليفون. الرسالة بتتخفي تلقائياً لما 3 أشخاص يبلغوا عنها، والأدمن بيشيلها نهائياً.</div>
   </div>
 
   <div class="panel" id="contact">
@@ -392,13 +415,23 @@ footer{background:#f1f5f9}
     <h3 id="mTitle" style="margin:0;color:var(--terra2)"></h3>
     <div class="row"><span>السعر</span><b id="mPrice" style="color:var(--terra)"></b></div>
     <div class="row"><span>البائع</span><span id="mSeller"></span></div>
-    <div class="row"><span>الواتساب</span><b id="mPhone" dir="ltr"></b></div>
-    <a class="btn wa" id="mWa" href="#" target="_blank" rel="noopener">💬 كلم البائع على واتساب</a>
-    <a class="btn" id="mCall" href="#">📲 اتصال مباشر</a>
+    <button class="act" id="mInq">💬 راسل البائع من هنا</button>
+    <div id="mRate"></div>
     <div class="row"><span>الوصف</span></div>
     <small id="mDesc" style="white-space:pre-wrap;color:var(--ink)"></small>
     <button class="act ghost" id="mShare">📤 شارك المنتج</button>
     <button class="act grey" onclick="closeM()">إغلاق</button>
+  </div>
+</div>
+
+<!-- نافذة مراسلة البائع -->
+<div class="modal" id="inqModal">
+  <div class="box">
+    <h3 id="inqHead" style="margin:0;color:var(--terra2)"></h3>
+    <p class="note">الرسالة بتوصل للبائع جوه الموقع، ومفيش رقم تليفون بيظهر لأي حد.</p>
+    <textarea id="inqMsg" rows="4" maxlength="500" placeholder="اكتب رسالتك: السعر، المقاس، المعاد..."></textarea>
+    <button class="act" onclick="sendInquiry()">إرسال الرسالة</button>
+    <button class="act grey" onclick="closeInquiry()">إلغاء</button>
   </div>
 </div>
 
@@ -442,6 +475,14 @@ footer{background:#f1f5f9}
   </div>
 </div>
 
+<div class="modal" id="installModal">
+  <div class="box">
+    <h3 style="margin:0;color:var(--terra2)">📲 نزّل سوق مصر على موبايلك</h3>
+    <div id="installSteps" style="line-height:1.9"></div>
+    <button class="act grey" onclick="closeInstall()">إغلاق</button>
+  </div>
+</div>
+
 <footer>سوق مصر © 2026 · <a href="#" onclick="openPrivacy();return false">الخصوصية والشروط</a> · <a href="#contact">تواصل معانا</a></footer>
 
 <a class="fab" id="fabWa" href="#" target="_blank" rel="noopener" title="كلم الإدارة على واتساب">💬 الإدارة</a>
@@ -463,6 +504,7 @@ const FIREBASE_CONFIG = {
   appId: "1:540762141610:web:5072c74bbd13456af071d3"
 };
 const BAD = /(https?:\/\/|www\.|\.com|\.net|\.org|wa\.me|t\.me)|(كس|متناك|شرموط|يا ابن ال)|(\d[\s-]*){8,}|[٠-٩]([\s-]*[٠-٩]){7,}/i;
+const CHAT_BAD = /(كس|متناك|شرموط|يا ابن ال)|(\d[\s-]*){8,}|[٠-٩]([\s-]*[٠-٩]){7,}/i;
 const SERVICES = ["تصميم شعار","تصميم سوشيال ميديا","كتابة محتوى","ترجمة نصوص","مونتاج فيديو","تطوير مواقع","تطبيقات موبايل","تصوير منتجات","دروس خصوصية","تصميم داخلي","توصيل محلي","تنظيف منازل","صيانة أجهزة","تنظيم فعاليات","إدارة صفحات","تصميم قوالب","طباعة","صيانة سيارات","نقل أثاث","تصوير عقارات"];
 
 /* ================= أدوات ================= */
@@ -487,12 +529,13 @@ const waLink = (phone, text) => `https://wa.me/${phone}?text=${encodeURIComponen
 function prepWa(){ return window.open("about:blank", "_blank"); }
 function goWa(w, text){
   const url = waLink(WA, text);
-  if(w && !w.closed) w.location.href = url; else location.href = url;
+  if(w && !w.closed) w.location.href = url; else window.open(url, "_blank");
 }
 function sendWa(text){ window.open(waLink(WA, text), "_blank"); }
 
 /* ================= الحالة ================= */
-let fb = null, auth = null, me = null, isAdmin = false;
+let fb = null, auth = null, stor = null, me = null, isAdmin = false;
+let inqTo = null, inqTitle = "", inboxRef = null, inboxUid = null;
 let rawListings = {}, engage = {}, listings = [], chatMsgs = [], ads = {}, videos = {}, adRequests = {}, videoRequests = {}, signups = {}, requests = {}, svcCount = {};
 let currentItem = null, currentSvc = null, editing = null, pendingImg = null, adIdx = 0;
 let adminBound = false, contactMsgs = {};
@@ -504,6 +547,7 @@ function initFirebase(){
   firebase.initializeApp(FIREBASE_CONFIG);
   fb = firebase.database();
   auth = firebase.auth();
+  stor = firebase.storage ? firebase.storage() : null;
 
   auth.onAuthStateChanged(u => {
     me = u ? { uid: u.uid, name: u.displayName || u.email || "مستخدم", mail: u.email || "" } : null;
@@ -597,7 +641,7 @@ function applyUser(){
   isMod = !!(me && mods[me.uid]);
   $("adminBtn").style.display = (isAdmin || isMod) ? "" : "none";
   if(isAdmin || isMod) bindAdmin();
-  renderAccount(); renderWanted(); watchAiHistory();
+  renderAccount(); renderWanted(); watchAiHistory(); watchInbox();
   rebuildListings(); paintChat();
 }
 $("userTag").addEventListener("click", doLogin);
@@ -611,15 +655,21 @@ function renderStats(){
 function renderAll(){ renderStats(); renderMarket(); renderServices(); renderAds(); renderVideos(); paintChat(); }
 
 /* ================= المنتجات ================= */
+function normAr(s){
+  return String(s ?? "").toLowerCase()
+    .replace(/[\u064B-\u065F\u0640]/g, "")
+    .replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ").trim();
+}
 function filtered(){
-  const q = $("qSearch").value.trim().toLowerCase();
+  const terms = normAr($("qSearch").value).split(" ").filter(Boolean);
   const t = $("fType").value;
-  const c = $("fCity").value.trim().toLowerCase();
-  let arr = listings.filter(l =>
-    (!q || [l.title, l.seller, l.desc, l.city, l.type].join(" ").toLowerCase().includes(q)) &&
-    (!t || l.type === t) &&
-    (!c || (l.city || "").toLowerCase().includes(c))
-  );
+  const c = normAr($("fCity").value);
+  const arr = listings.filter(l => {
+    const hay = normAr([l.title, l.seller, l.desc, l.city, l.type].join(" "));
+    return terms.every(w => hay.includes(w)) && (!t || l.type === t) && (!c || normAr(l.city).includes(c));
+  });
   const s = $("fSort").value;
   if(s === "cheap") arr.sort((a, b) => a.price - b.price);
   else if(s === "expensive") arr.sort((a, b) => b.price - a.price);
@@ -648,31 +698,31 @@ function phoneRowHTML(l){
   return `<div class="phoneRow">📞 <b dir="ltr">${esc(showPhone(l.phone))}</b>
     <span class="contactBtns"><a href="tel:+${esc(l.phone)}">📲 اتصال</a><a class="waMini" href="${wa}" target="_blank" rel="noopener" data-act="interest" data-id="${esc(l.id)}">💬 واتساب</a></span></div>`;
 }
+function avgRating(l){
+  const v = Object.values(l.ratings || {}).filter(x => typeof x === "number");
+  return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : "—";
+}
 function cardHTML(l){
   const mine = me && l.owner === me.uid;
-  const phone = showPhone(l.phone);
-  const wa = esc(waLink(l.phone, "مرحباً، مهتم بـ: " + l.title + " (من سوق مصر)"));
+  const canInq = !mine && !!l.owner;
   return `
   <div class="card${l.sold ? " sold" : ""}">
-    <div class="photo" style="background:#f3ece0">
+    <div class="photo">
       ${l.img ? `<img class="pimg" src="${esc(l.img)}" alt="${esc(l.title)}" loading="lazy">` : `<span class="noimg">بدون صورة</span>`}
       <span class="badge">${esc(l.type)}</span>
       ${l.sold ? `<span class="soldTag">تم البيع</span>` : ""}
     </div>
     <div class="body">
-      <span class="tag">🏪 ${esc(l.seller)} · 📍 ${esc(l.city || "—")}</span>
-      ${phoneRowHTML(l)}
-      ${l.approved === false ? `<span class="pendingTag">⏳ في انتظار موافقة الإدارة</span>` : ""}
-      <b>${esc(l.title)}</b>
-      <small>${esc(l.desc)}</small>
       <span class="price">${fmt(l.price)}</span>
-      <a class="btn wa" href="${wa}" target="_blank" rel="noopener" data-act="interest" data-id="${esc(l.id)}">💬 واتساب البائع</a>
-      <div class="rowBtns">
-        <button class="act ghost" data-act="details" data-id="${esc(l.id)}">التفاصيل</button>
-        <button class="act ghost" data-act="fav" data-id="${esc(l.id)}">${isFav(l.id) ? "♥" : "♡"}</button>
-        <button class="act ghost" data-act="share" data-id="${esc(l.id)}">📤 شارك</button>
-        <small>👀 ${num(l.interest || 0)} مهتم</small>${ratingHTML(l, mine)}
+      <b class="ttl" data-act="details" data-id="${esc(l.id)}">${esc(l.title)}</b>
+      <div class="cardMeta"><span class="sellerLine">🏪 ${esc(l.seller)}</span><span>📍 ${esc(l.city || "—")}</span></div>
+      ${l.approved === false ? `<span class="pendingTag">⏳ في انتظار موافقة الإدارة</span>` : ""}
+      <div class="cardActs">
+        ${canInq ? `<button class="inqBtn" data-act="inquire" data-id="${esc(l.owner)}" data-title="${esc(l.title)}">💬 راسل البائع</button>` : `<button class="act ghost sq" data-act="details" data-id="${esc(l.id)}">التفاصيل</button>`}
+        <button class="act ghost sq" data-act="fav" data-id="${esc(l.id)}">${isFav(l.id) ? "♥" : "♡"}</button>
+        <button class="act ghost sq" data-act="share" data-id="${esc(l.id)}">📤</button>
       </div>
+      <div class="cardMeta"><span>👀 ${num(l.interest || 0)} مهتم</span><span>⭐ ${avgRating(l)}</span></div>
       ${mine ? `
       <div class="rowBtns">
         <button class="act ghost" data-act="edit" data-id="${esc(l.id)}">✏️ تعديل</button>
@@ -696,6 +746,8 @@ document.addEventListener("click", e => {
   if(!el) return;
   const act = el.dataset.act, id = el.dataset.id;
   if(act === "interest") { bumpInterest(id); return; }
+  if(act === "inquire") { openInquiry(id, el.dataset.title); return; }
+  if(act === "delInbox") { fb.ref("inbox/" + me.uid + "/" + id).remove(); return; }
   if(act === "rate") { rateItem(id, Number(el.dataset.v)); return; }
   if(act === "fav") { toggleFav(id); return; }
   if(act === "delWanted") { fb.ref("wanted/" + id).remove(); return; }
@@ -814,6 +866,7 @@ async function saveListing(){
   if(!seller || !title || !(price > 0)){ toast("اكتب اسم البائع واسم المنتج وسعر صحيح"); return; }
   if(!phone){ toast("اكتب رقم واتساب صحيح (01xxxxxxxxx)، الرقم ده إجباري"); return; }
   if(BAD.test([title, desc, seller].join(" "))){ toast("الاسم أو الوصف فيه روابط أو كلام ممنوع"); return; }
+  if(seller.length > 60 || title.length > 120 || city.length > 40 || desc.length > 500 || price > 10000000){ toast("في خانة أطول من المسموح أو السعر كبير جداً"); return; }
 
   const data = { seller, title, type: $("pType").value, price, city, phone, desc: desc || "—" };
   if(pendingImg) data.img = pendingImg;
@@ -867,14 +920,14 @@ function openBuy(id){
   const l = listings.find(x => x.id === id);
   if(!l) return;
   currentItem = l;
+  const mine = me && l.owner === me.uid;
   $("mTitle").textContent = l.title;
   $("mPrice").textContent = fmt(l.price);
   $("mSeller").textContent = l.seller;
-  $("mPhone").textContent = showPhone(l.phone);
-  $("mCall").href = "tel:+" + l.phone;
   $("mDesc").textContent = l.desc && l.desc !== "—" ? l.desc : "لا يوجد وصف";
-  $("mWa").href = waLink(l.phone, "مرحباً، مهتم بـ: " + l.title + " (من سوق مصر)");
-  $("mWa").onclick = () => bumpInterest(l.id);
+  $("mInq").style.display = (mine || !l.owner) ? "none" : "";
+  $("mInq").onclick = () => { bumpInterest(l.id); openInquiry(l.owner, l.title); };
+  $("mRate").innerHTML = ratingHTML(l, mine);
   $("mShare").onclick = () => shareItem(l.id);
   $("modal").classList.add("on");
   history.replaceState(null, "", "#p=" + l.id);
@@ -893,13 +946,26 @@ function openFromHash(){
 $("modal").addEventListener("click", e => { if(e.target.id === "modal") closeM(); });
 
 /* ================= الشات ================= */
+function linkify(t){
+  const s = String(t ?? "");
+  const re = /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi;
+  let out = "", last = 0, m;
+  while((m = re.exec(s))){
+    out += esc(s.slice(last, m.index));
+    const raw = m[0];
+    const href = safeUrl(/^www\./i.test(raw) ? "https://" + raw : raw);
+    out += href ? `<a href="${esc(href)}" target="_blank" rel="noopener nofollow ugc" style="color:var(--terra2);word-break:break-all">${esc(raw)}</a>` : esc(raw);
+    last = m.index + raw.length;
+  }
+  return out + esc(s.slice(last));
+}
 function paintChat(){
   const box = $("chatBox");
   const visible = chatMsgs.filter(m => isAdmin || isMod || Object.keys(m.reports || {}).length < 3);
   box.innerHTML = visible.map(m => {
     const mine = me && m.uid === me.uid;
     return `<div class="msg${mine ? " me" : ""}">
-      <small>${esc(m.name)}</small><br><span>${esc(m.text)}</span>
+      <small>${esc(m.name)}</small><br><span>${linkify(m.text)}</span>
       <div class="msgActs">
         ${mine ? `<button data-act="chatDel" data-id="${esc(m.id)}">🗑️ حذف</button>` : ""}
         ${!mine && me ? `<button data-act="chatReport" data-id="${esc(m.id)}">🚩 إبلاغ</button>` : ""}
@@ -908,11 +974,70 @@ function paintChat(){
   }).join("") || `<p class="note">ابدأ أول رسالة 👋</p>`;
   box.scrollTop = box.scrollHeight;
 }
+
+/* ============ رسايل خاصة بين المستخدمين (من غير ما يظهر رقم حد) ============ */
+const PHONE_RE = /(\d[\s-]*){8,}|[٠-٩]([\s-]*[٠-٩]){7,}/;
+function openInquiry(ownerUid, title){
+  if(!requireLogin()) return;
+  if(!ownerUid){ toast("المنتج ده مش متاح للتواصل"); return; }
+  if(ownerUid === me.uid){ toast("ده منتجك إنت 🙂"); return; }
+  inqTo = ownerUid; inqTitle = title || "";
+  $("inqHead").textContent = inqTitle ? "راسل البائع: " + inqTitle : "اكتب رسالتك";
+  $("inqMsg").value = "";
+  $("inqModal").classList.add("on");
+}
+function closeInquiry(){ $("inqModal").classList.remove("on"); }
+$("inqModal").addEventListener("click", e => { if(e.target.id === "inqModal") closeInquiry(); });
+let lastInq = 0;
+async function sendInquiry(){
+  if(!requireLogin()) return;
+  const msg = $("inqMsg").value.trim();
+  if(!inqTo){ closeInquiry(); return; }
+  if(!msg){ toast("اكتب رسالتك الأول"); return; }
+  if(msg.length > 500){ toast("الرسالة أطول من 500 حرف"); return; }
+  if(Date.now() - lastInq < 5000){ toast("استنى شوية قبل ما تبعت تاني"); return; }
+  if(PHONE_RE.test(msg)){ toast("ماتكتبش رقم تليفون، التواصل بيتم جوه الموقع"); return; }
+  try{
+    lastInq = Date.now();
+    await fb.ref("inbox/" + inqTo).push({ fromUid: me.uid, name: me.name, title: inqTitle, msg, t: Date.now() });
+    closeInquiry();
+    toast("وصلت رسالتك ✅ الرد هيظهر في صندوق الرسايل في حسابك");
+  }catch(err){
+    toast("ما قدرناش نبعت الرسالة: " + err.message);
+  }
+}
+function watchInbox(){
+  if(!fb) return;
+  const uid = me ? me.uid : null;
+  if(uid === inboxUid) return;
+  if(inboxRef){ inboxRef.off("value"); inboxRef = null; }
+  inboxUid = uid;
+  if(!uid){ $("inboxList").innerHTML = `<p class="note">سجّل دخولك عشان تشوف رسايلك.</p>`; return; }
+  inboxRef = fb.ref("inbox/" + uid).limitToLast(50);
+  inboxRef.on("value", s => renderInbox(s.val() || {}));
+}
+function renderInbox(v){
+  const list = Object.entries(v).map(([id, x]) => ({ ...x, id })).sort((a, b) => (b.t || 0) - (a.t || 0));
+  $("inboxList").innerHTML = list.length ? list.map(m => `
+    <div class="inboxItem">
+      <b>${esc(m.name || "مستخدم")}</b>
+      ${m.title ? `<small>بخصوص: ${esc(m.title)}</small>` : ""}
+      <span style="white-space:pre-wrap">${linkify(m.msg)}</span>
+      <div class="rowBtns">
+        ${m.fromUid ? `<button class="act ghost" data-act="inquire" data-id="${esc(m.fromUid)}" data-title="${esc(m.title || "")}">↩️ رد</button>` : ""}
+        <button class="act danger" data-act="delInbox" data-id="${esc(m.id)}">🗑️ حذف</button>
+      </div>
+    </div>`).join("") : `<p class="note">مفيش رسايل لسه. لما حد يراسلك على منتج، هتلاقيها هنا.</p>`;
+}
+let lastSend = 0;
 async function sendChat(){
   if(!requireLogin()) return;
   const name = $("chatName").value.trim(), text = $("chatText").value.trim();
   if(!name || !text){ toast("اكتب اسمك ورسالتك"); return; }
-  if(BAD.test(text)){ toast("الرسالة فيها روابط أو كلام ممنوع"); return; }
+  if(name.length > 25 || text.length > 300){ toast("الاسم أو الرسالة أطول من المسموح"); return; }
+  if(Date.now() - lastSend < 3000){ toast("استنى ثواني قبل ما تبعت تاني"); return; }
+  if(CHAT_BAD.test(text)){ toast("الرسالة فيها كلام ممنوع أو رقم تليفون"); return; }
+  lastSend = Date.now();
   await fb.ref("chat").push({ name, text, uid: me.uid, t: Date.now() });
   $("chatText").value = "";
 }
@@ -967,7 +1092,7 @@ function activeVideos(){
   return Object.entries(videos).map(([id, a]) => ({ ...a, id })).filter(a => a.until > Date.now());
 }
 function adCardHTML(a){
-  return `<div class="adCard"><b>${esc(a.name)}</b>${a.link ? `<a href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener" dir="ltr">${esc(a.link)}</a>` : ""}</div>`;
+  return `<div class="adCard"><b>${esc(a.name)}</b>${a.link ? `<a href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener" dir="ltr">${esc(a.link)}</a>` : ""}${a.owner ? `<button class="inqBtn" data-act="inquire" data-id="${esc(a.owner)}" data-title="${esc(a.name)}">💬 راسل المعلن</button>` : ""}</div>`;
 }
 function renderAds(){
   const list = activeAds();
@@ -978,21 +1103,34 @@ function renderAdSlot(){
   const list = activeAds();
   if(!list.length){ $("adSlot").innerHTML = ""; return; }
   const a = list[adIdx % list.length];
-  $("adSlot").innerHTML = `<div class="ad"><b>📣 ${esc(a.name)}</b>${a.link ? `<br><a href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener" style="color:#fff" dir="ltr">${esc(a.link)}</a>` : ""}</div>`;
+  $("adSlot").innerHTML = `<div class="ad"><b>📣 ${esc(a.name)}</b>${a.link ? `<br><a href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener" style="color:#fff" dir="ltr">${esc(a.link)}</a>` : ""}${a.owner ? `<br><button class="inqBtn" style="width:auto;margin-top:8px;padding:6px 14px" data-act="inquire" data-id="${esc(a.owner)}" data-title="${esc(a.name)}">💬 راسل المعلن</button>` : ""}</div>`;
 }
-setInterval(() => { adIdx++; renderAdSlot(); }, 5000);
+let adPauseUntil = 0;
+$("adSlot").addEventListener("pointerdown", () => { adPauseUntil = Date.now() + 8000; });
+setInterval(() => { if(Date.now() < adPauseUntil) return; adIdx++; renderAdSlot(); }, 5000);
 
+function ytId(u){
+  const m = String(u || "").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  return m ? m[1] : "";
+}
+function videoPlayerHTML(v){
+  if(v.file) return `<video class="vidPlayer" src="${esc(safeUrl(v.link))}" controls playsinline preload="metadata"></video>`;
+  const yt = ytId(v.link);
+  if(yt) return `<iframe class="vidPlayer" style="height:200px;border:0" src="https://www.youtube.com/embed/${esc(yt)}" allow="accelerometer;encrypted-media;picture-in-picture" allowfullscreen loading="lazy" title="${esc(v.name)}"></iframe>`;
+  return `<a class="btn" href="${esc(safeUrl(v.link))}" target="_blank" rel="noopener">شوف الفيديو</a>`;
+}
 function renderVideos(){
   const list = activeVideos();
   $("videosList").innerHTML = list.map(v => `
     <div class="adCard"><b>🎬 ${esc(v.name)}</b><small>${esc(v.desc || "")}</small>
-    <a class="btn" href="${esc(safeUrl(v.link))}" target="_blank" rel="noopener">شوف الفيديو</a></div>`).join("");
+    ${videoPlayerHTML(v)}
+    ${v.owner ? `<button class="inqBtn" data-act="inquire" data-id="${esc(v.owner)}" data-title="${esc(v.name)}">💬 راسل المعلن</button>` : ""}</div>`).join("");
 }
 
 async function getReceipt(inputId){
   const f = $(inputId).files[0];
   if(!f){ toast("ارفع صورة إيصال التحويل الأول"); return null; }
-  try{ return await readImg(f, 1280); }
+  try{ const d = await readImg(f, 1280); if(d.length > 700000){ toast("صورة الإيصال كبيرة، جرب صورة أصغر"); return null; } return d; }
   catch(e){ toast("ما قدرناش نقرأ صورة الإيصال، جرب صورة تانية"); return null; }
 }
 async function buyAd(){
@@ -1022,22 +1160,35 @@ async function buyAd(){
 async function buyVideoAd(){
   if(!requireLogin()) return;
   const name = $("vName").value.trim(), link = $("vLink").value.trim(), desc = $("vDesc").value.trim();
-  if(!name || !link){ toast("اكتب اسم المعلن ورابط الفيديو"); return; }
+  const file = $("vFile").files[0] || null;
+  if(!name){ toast("اكتب اسم المعلن"); return; }
+  if(!link && !file){ toast("ابعت رابط الفيديو أو ارفع الفيديو نفسه"); return; }
   if(BAD.test(name + " " + desc)){ toast("البيانات فيها كلام ممنوع"); return; }
-  if(!safeUrl(link)){ toast("رابط الفيديو لازم يكون https://"); return; }
+  if(link && !safeUrl(link)){ toast("رابط الفيديو لازم يكون https://"); return; }
+  if(file && file.size > 50 * 1024 * 1024){ toast("الفيديو أكبر من 50 ميجا، اضغطه أو ابعت رابط"); return; }
+  if(file && !stor){ toast("رفع الفيديو مش متاح دلوقتي، ابعت رابط"); return; }
   const hasReceipt = !!$("vReceipt").files[0];
   const receipt = hasReceipt ? await getReceipt("vReceipt") : null;
   if(hasReceipt && !receipt) return;
   const w = prepWa();
+  let finalLink = safeUrl(link), isFile = false;
   try{
-    await pushOwned("videoRequests", { name, link: safeUrl(link), desc, days: 30, price: 1000, receipt, uid: me.uid, mail: me.mail, t: Date.now() });
+    if(file){
+      toast("جاري رفع الفيديو...");
+      const safeName = file.name.replace(/[^\w.\-]/g, "_");
+      const snap = await stor.ref(`videoAds/${me.uid}/${Date.now()}_${safeName}`).put(file, { contentType: file.type || "video/mp4" });
+      finalLink = await snap.ref.getDownloadURL();
+      isFile = true;
+    }
+    await pushOwned("videoRequests", { name, link: finalLink, file: isFile, desc, days: 30, price: 1000, receipt, uid: me.uid, mail: me.mail, t: Date.now() });
   }catch(err){
     if(w) w.close();
     toast("ما قدرناش نسجل الطلب: " + err.message); return;
   }
-  const text = `طلب إعلان فيديو في سوق مصر\nالمعلن: ${name}\nالرابط: ${safeUrl(link)}\nالوصف: ${desc || "—"}\nالمدة: 30 يوم · 1000 ج.م\n` +
+  const shownLink = isFile ? "فيديو مرفوع على الموقع" : finalLink;
+  const text = `طلب إعلان فيديو في سوق مصر\nالمعلن: ${name}\nالفيديو: ${shownLink}\nالوصف: ${desc || "—"}\nالمدة: 30 يوم · 1000 ج.م\n` +
     (hasReceipt ? "اتبعت صورة الإيصال مع الطلب على الموقع ✅" : "هبعت صورة إيصال التحويل في الشات دا 📎");
-  $("vName").value = ""; $("vLink").value = ""; $("vDesc").value = ""; $("vReceipt").value = "";
+  $("vName").value = ""; $("vLink").value = ""; $("vDesc").value = ""; $("vReceipt").value = ""; $("vFile").value = "";
   toast("اتسجل الطلب، هيفتح واتساب للإدارة ✅");
   goWa(w, text);
 }
@@ -1139,8 +1290,8 @@ async function approve(kind, id){
   if(!r) return;
   const key = fb.ref(pubRef).push().key;
   const until = Date.now() + (r.days || 30) * DAY;
-  const pub = { name: r.name, link: r.link || "", until };
-  if(kind === "video") pub.desc = r.desc || "";
+  const pub = { name: r.name, link: r.link || "", until, owner: r.uid || "" };
+  if(kind === "video"){ pub.desc = r.desc || ""; pub.file = !!r.file; }
   await fb.ref().update({ [pubRef + "/" + key]: pub, [reqRef + "/" + id]: null });
   toast("اتفعّل الإعلان ✅");
 }
@@ -1172,6 +1323,7 @@ async function deleteAccount(){
       if(eng[lid] && eng[lid].ratings && eng[lid].ratings[uid]) updates[`engage/${lid}/ratings/${uid}`] = null;
     }
     updates["aiJobs/" + uid] = null;
+    updates["inbox/" + uid] = null;
     updates["userSubmissions/" + uid] = null;
     await fb.ref().update(updates);
     await auth.currentUser.delete();
@@ -1202,16 +1354,20 @@ window.addEventListener("appinstalled", () => {
   toast("اتثبت التطبيق ✅");
 });
 function installApp(){
+  if(isInstalled()){ toast("التطبيق متثبت عندك بالفعل ✅"); return; }
   if(deferredPrompt){
     deferredPrompt.prompt();
-    deferredPrompt.userChoice.finally(() => { deferredPrompt = null; $("installBtn").style.display = "none"; });
+    deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
     return;
   }
-  if(isIOS()) toast("على آيفون: اضغط زر المشاركة ثم 'إضافة إلى الشاشة الرئيسية'");
-  else toast("من قائمة المتصفح اختار 'تثبيت التطبيق' أو 'إضافة للشاشة الرئيسية'");
+  $("installSteps").innerHTML = isIOS()
+    ? `<p>1. اضغط زر <b>المشاركة</b> ⬆️ تحت في سفاري.</p><p>2. اختار <b>إضافة إلى الشاشة الرئيسية</b>.</p><p>3. اضغط <b>إضافة</b>.</p><p class="note">لازم تفتح الموقع من سفاري عشان الخطوات دي تشتغل.</p>`
+    : `<p>1. اضغط على <b>⋮</b> (النقط التلاتة) فوق في المتصفح.</p><p>2. اختار <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.</p><p class="note">لو مش لاقي الخيار، حدّث الصفحة وجرب تاني. على الكمبيوتر دور على أيقونة التثبيت جنب شريط العنوان.</p>`;
+  $("installModal").classList.add("on");
 }
-if(isIOS() && !isInstalled()) $("installBtn").style.display = "";
-if(isInstalled()) $("installBtn").style.display = "none";
+function closeInstall(){ $("installModal").classList.remove("on"); }
+$("installModal").addEventListener("click", e => { if(e.target.id === "installModal") closeInstall(); });
+$("installBtn").style.display = isInstalled() ? "none" : "";
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
@@ -1240,6 +1396,7 @@ async function postWanted(){
   const phone = normPhone($("wPhone").value);
   if(!title){ toast("اكتب إيش اللي عايزه"); return; }
   if(!phone){ toast("اكتب رقم واتساب صحيح (01xxxxxxxxx)"); return; }
+  if(title.length > 120 || desc.length > 500 || city.length > 40){ toast("الكلام أطول من المسموح"); return; }
   if(BAD.test([title, desc, city].join(" "))){ toast("الكلام فيه روابط أو ممنوع"); return; }
   await fb.ref("wanted").push({ title, city, desc, phone, uid: me.uid, name: me.name, t: Date.now() });
   ["wTitle","wCity","wDesc","wPhone"].forEach(i => $(i).value = "");
@@ -1263,6 +1420,7 @@ async function sendContact(){
   if(!requireLogin()) return;
   const name = $("ctName").value.trim(), msg = $("ctMsg").value.trim();
   if(!name || !msg){ toast("اكتب اسمك ورسالتك"); return; }
+  if(name.length > 25 || msg.length > 1000){ toast("الاسم أو الرسالة طويلة"); return; }
   if(BAD.test(msg)){ toast("الرسالة فيها روابط أو كلام ممنوع"); return; }
   await pushOwned("contact", { name, msg, uid: me ? me.uid : "", t: Date.now() });
   $("ctName").value = ""; $("ctMsg").value = "";
@@ -1374,6 +1532,8 @@ function renderAiHistory(v){
     box.append(d);
   });
 }
+
+document.addEventListener("keydown", e => { if(e.key === "Escape") document.querySelectorAll(".modal.on").forEach(m => m.classList.remove("on")); });
 
 /* ================= البدء ================= */
 ["qSearch","fType","fCity","fSort"].forEach(id => $(id).addEventListener(id === "qSearch" || id === "fCity" ? "input" : "change", renderMarket));

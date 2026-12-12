@@ -1,0 +1,237 @@
+{
+  "rules": {
+    "visits": {
+      ".read": true,
+      ".write": true,
+      ".validate": "newData.isNumber() && (!data.exists() || newData.val() >= data.val())"
+    },
+    "listings": {
+      ".read": true,
+      ".indexOn": [
+        "owner"
+      ],
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || data.child('owner').val() === auth.uid || (auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true))",
+        ".validate": "newData.hasChildren(['title','price','seller','phone','owner','type'])",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+        },
+        "seller": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "city": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "desc": {
+          ".validate": "newData.isString() && newData.val().length <= 1000"
+        },
+        "img": {
+          ".validate": "newData.isString() && newData.val().length <= 300000"
+        },
+        "price": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 10000000"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().matches(/^201[0-9]{9}$/)"
+        },
+        "type": {
+          ".validate": "newData.val() === 'منتج مادي' || newData.val() === 'منتج رقمي' || newData.val() === 'خدمة'"
+        },
+        "owner": {
+          ".validate": "newData.val() === auth.uid || (auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true)"
+        },
+        "approved": {
+          ".validate": "newData.isBoolean() && ((auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true) || newData.val() === false || newData.val() === data.val())"
+        },
+        "sold": {
+          ".validate": "newData.isBoolean()"
+        },
+        "interest": {
+          ".validate": "newData.isNumber()"
+        },
+        "created": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "engage": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && (root.child('listings/' + $id + '/owner').val() === auth.uid || (auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true))",
+        "interested": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "ratings": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+          }
+        }
+      }
+    },
+    "ads": {
+      ".read": true,
+      "$id": {
+        ".write": "(auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true)"
+      }
+    },
+    "videos": {
+      ".read": true,
+      "$id": {
+        ".write": "(auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true)"
+      }
+    },
+    "adRequests": {
+      ".read": "(auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true)",
+      "$id": {
+        ".read": "auth != null && data.child('uid').val() === auth.uid",
+        ".write": "auth != null && (newData.child('uid').val() === auth.uid || data.child('uid').val() === auth.uid || (auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true))",
+        ".validate": "newData.hasChildren(['name','uid'])",
+        "uid": {
+          ".validate": "newData.val() === auth.uid || (auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true)"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "link": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        }
+      }
+    },
+    "videoRequests": {
+      ".read": "(auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true)",
+      "$id": {
+        ".read": "auth != null && data.child('uid').val() === auth.uid",
+        ".write": "auth != null && (newData.child('uid').val() === auth.uid || data.child('uid').val() === auth.uid || (auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true))",
+        ".validate": "newData.hasChildren(['name','uid'])",
+        "uid": {
+          ".validate": "newData.val() === auth.uid || (auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true)"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "link": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        }
+      }
+    },
+    "signups": {
+      ".read": "auth.token.email === 'lslammtafa@gmail.com'",
+      "$id": {
+        ".write": "auth != null && (newData.child('uid').val() === auth.uid || data.child('uid').val() === auth.uid || auth.token.email === 'lslammtafa@gmail.com')"
+      }
+    },
+    "requests": {
+      ".read": "auth.token.email === 'lslammtafa@gmail.com'",
+      "$id": {
+        ".write": "auth != null && (newData.child('uid').val() === auth.uid || data.child('uid').val() === auth.uid || auth.token.email === 'lslammtafa@gmail.com')"
+      }
+    },
+    "contact": {
+      ".read": "auth.token.email === 'lslammtafa@gmail.com'",
+      "$id": {
+        ".write": "auth != null && (newData.child('uid').val() === auth.uid || data.child('uid').val() === auth.uid || auth.token.email === 'lslammtafa@gmail.com')"
+      }
+    },
+    "chat": {
+      ".read": true,
+      ".indexOn": [
+        "uid"
+      ],
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid || (auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true))",
+        "uid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 25"
+        },
+        "text": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "reports": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "wanted": {
+      ".read": true,
+      ".indexOn": [
+        "uid"
+      ],
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid || (auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true))",
+        ".validate": "newData.hasChildren(['title','phone','uid'])",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "city": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "desc": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().matches(/^201[0-9]{9}$/)"
+        },
+        "uid": {
+          ".validate": "newData.val() === auth.uid || (auth.token.email === 'lslammtafa@gmail.com' || root.child('mods/' + auth.uid).val() === true)"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "svcCount": {
+      ".read": true,
+      "$i": {
+        ".write": "auth != null",
+        ".validate": "newData.isNumber()"
+      }
+    },
+    "mods": {
+      ".read": "auth.token.email === 'lslammtafa@gmail.com'",
+      ".write": "auth.token.email === 'lslammtafa@gmail.com'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "aiJobs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "userSubmissions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "inbox": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$key": {
+          ".write": "auth != null && newData.child('fromUid').val() === auth.uid",
+          ".validate": "newData.hasChildren(['fromUid','msg','t']) && newData.child('msg').isString() && newData.child('msg').val().length <= 500 && newData.child('fromUid').val() === auth.uid"
+        }
+      }
+    }
+  }
+}
